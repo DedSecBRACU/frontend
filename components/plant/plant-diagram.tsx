@@ -5,7 +5,7 @@ type PlantDiagramProps = {
 	sample: Sample;
 	level: RiskLevel;
 	aiView: boolean;
-	legacyTripped: boolean;
+	scadaTripped: boolean;
 };
 
 const levelStroke: Record<RiskLevel, string> = {
@@ -24,12 +24,12 @@ export function PlantDiagram({
 	sample,
 	level,
 	aiView,
-	legacyTripped,
+	scadaTripped,
 }: PlantDiagramProps) {
 	const flowSeconds = Math.max(0.4, 42 / sample.waterFlow - 0.4).toFixed(2);
 	const pumpLevel: RiskLevel = aiView
 		? level
-		: legacyTripped
+		: scadaTripped
 			? "fault"
 			: "normal";
 
@@ -40,7 +40,7 @@ export function PlantDiagram({
 			aria-label="Process diagram of induction furnace IF-2 with its coil cooling water loop"
 			className="h-auto w-full font-mono"
 		>
-			<g className="fill-muted/60 stroke-border" strokeWidth={1.5}>
+			<g className="fill-default stroke-border" strokeWidth={1.5}>
 				<rect x={20} y={40} width={110} height={70} rx={8} />
 				<rect x={180} y={40} width={120} height={70} rx={8} />
 				<rect x={490} y={170} width={120} height={80} rx={8} />
@@ -50,34 +50,19 @@ export function PlantDiagram({
 				<text x={75} y={70} textAnchor="middle" fontWeight={600}>
 					TR-1
 				</text>
-				<text
-					x={75}
-					y={90}
-					textAnchor="middle"
-					className="fill-muted-foreground"
-				>
+				<text x={75} y={90} textAnchor="middle" className="fill-muted">
 					11 kV
 				</text>
 				<text x={240} y={70} textAnchor="middle" fontWeight={600}>
 					Inverter
 				</text>
-				<text
-					x={240}
-					y={90}
-					textAnchor="middle"
-					className="fill-muted-foreground"
-				>
+				<text x={240} y={90} textAnchor="middle" className="fill-muted">
 					{Math.round(sample.power)} kW
 				</text>
 				<text x={550} y={200} textAnchor="middle" fontWeight={600}>
 					HX-201
 				</text>
-				<text
-					x={550}
-					y={220}
-					textAnchor="middle"
-					className="fill-muted-foreground"
-				>
+				<text x={550} y={220} textAnchor="middle" className="fill-muted">
 					Cooling tower
 				</text>
 			</g>
@@ -127,7 +112,7 @@ export function PlantDiagram({
 					x={360}
 					y={298}
 					textAnchor="middle"
-					className="fill-muted-foreground text-[12px]"
+					className="fill-muted text-[12px]"
 				>
 					{Math.round(sample.coilCurrent)} A coil
 				</text>
@@ -190,7 +175,7 @@ export function PlantDiagram({
 					width={110}
 					height={28}
 					rx={6}
-					className="fill-background stroke-border"
+					className="fill-surface stroke-border"
 				/>
 				<text x={475} y={118} textAnchor="middle" className="fill-foreground">
 					TT-202 {sample.waterTemp.toFixed(1)} °C
@@ -201,7 +186,7 @@ export function PlantDiagram({
 					width={96}
 					height={28}
 					rx={6}
-					className="fill-background stroke-border"
+					className="fill-surface stroke-border"
 				/>
 				<text x={198} y={258} textAnchor="middle" className="fill-foreground">
 					FT-201 {sample.waterFlow.toFixed(1)}
@@ -212,7 +197,7 @@ export function PlantDiagram({
 					width={110}
 					height={28}
 					rx={6}
-					className="fill-background stroke-border"
+					className="fill-surface stroke-border"
 				/>
 				<text x={555} y={311} textAnchor="middle" className="fill-foreground">
 					VT-201 {sample.pumpVibration.toFixed(2)}

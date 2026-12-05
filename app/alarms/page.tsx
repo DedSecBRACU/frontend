@@ -1,7 +1,7 @@
 import { AlarmTriage } from "@/components/alarms/alarm-triage";
 
 export const metadata = {
-	title: "Alarm triage",
+	title: "Alarm Triage",
 };
 
 export default function Page() {

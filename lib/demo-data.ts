@@ -17,70 +17,70 @@ export type Tag = {
 	decimals: number;
 	min: number;
 	max: number;
-	legacyHigh?: number;
-	legacyLow?: number;
+	alarmHigh?: number;
+	alarmLow?: number;
 };
 
 export const TAGS: Tag[] = [
 	{
 		key: "waterFlow",
 		id: "FT-201",
-		label: "Coil cooling water flow",
+		label: "Coil Cooling Water Flow",
 		unit: "m³/h",
 		decimals: 1,
 		min: 25,
 		max: 48,
-		legacyLow: 30,
+		alarmLow: 30,
 	},
 	{
 		key: "waterTemp",
 		id: "TT-202",
-		label: "Coil cooling water outlet",
+		label: "Coil Cooling Water Outlet",
 		unit: "°C",
 		decimals: 1,
 		min: 30,
 		max: 62,
-		legacyHigh: 55,
+		alarmHigh: 55,
 	},
 	{
 		key: "pumpVibration",
 		id: "VT-201",
-		label: "Pump P-201 vibration",
+		label: "Pump P-201 Vibration",
 		unit: "mm/s",
 		decimals: 2,
 		min: 0,
 		max: 9,
-		legacyHigh: 7.1,
+		alarmHigh: 7.1,
 	},
 	{
 		key: "coilCurrent",
 		id: "IT-101",
-		label: "Coil current",
+		label: "Coil Current",
 		unit: "A",
 		decimals: 0,
 		min: 2800,
 		max: 3500,
-		legacyHigh: 3450,
+		alarmHigh: 3450,
 	},
 	{
 		key: "power",
 		id: "JT-101",
-		label: "Furnace power",
+		label: "Furnace Power",
 		unit: "kW",
 		decimals: 0,
 		min: 4600,
 		max: 6000,
-		legacyHigh: 5900,
+		alarmHigh: 5900,
 	},
 	{
 		key: "powerFactor",
 		id: "PF-101",
-		label: "Power factor",
+		label: "Power Factor",
 		unit: "",
 		decimals: 3,
 		min: 0.8,
 		max: 1,
-		legacyLow: 0.82,
+		alarmLow: 0.82,
 	},
 ];
 
@@ -135,11 +135,11 @@ export const RISK_LABEL: Record<RiskLevel, string> = {
 	fault: "Fault likely",
 };
 
-export function legacyTrips(sample: Sample) {
+export function scadaTrips(sample: Sample) {
 	return TAGS.filter((tag) => {
 		const value = sample[tag.key];
-		if (tag.legacyHigh !== undefined && value > tag.legacyHigh) return true;
-		if (tag.legacyLow !== undefined && value < tag.legacyLow) return true;
+		if (tag.alarmHigh !== undefined && value > tag.alarmHigh) return true;
+		if (tag.alarmLow !== undefined && value < tag.alarmLow) return true;
 		return false;
 	});
 }
@@ -152,13 +152,13 @@ export function firstSecond(predicate: (t: number) => boolean) {
 }
 
 export const AI_WARNING_SECOND = firstSecond((t) => riskAt(t) >= 35);
-export const LEGACY_TRIP_SECOND = firstSecond(
-	(t) => legacyTrips(sampleAt(t)).length > 0,
+export const SCADA_TRIP_SECOND = firstSecond(
+	(t) => scadaTrips(sampleAt(t)).length > 0,
 );
 
 export function plantLeadMinutes() {
 	return Math.round(
-		(LEGACY_TRIP_SECOND - AI_WARNING_SECOND) * PLANT_MINUTES_PER_SECOND,
+		(SCADA_TRIP_SECOND - AI_WARNING_SECOND) * PLANT_MINUTES_PER_SECOND,
 	);
 }
 

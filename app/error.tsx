@@ -1,7 +1,8 @@
 "use client";
 
+import { Button, Card } from "@heroui/react";
 import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CoolingLoopScene } from "@/components/scenes";
 
 export default function ErrorPage({
 	reset,
@@ -10,19 +11,20 @@ export default function ErrorPage({
 	reset: () => void;
 }) {
 	return (
-		<main className="flex min-h-svh items-center justify-center px-layout py-layout">
-			<div className="flex max-w-md flex-col items-center gap-element text-center">
-				<h1 className="text-2xl font-semibold tracking-tight">
-					Something went wrong
-				</h1>
-				<p className="text-md leading-7 text-muted-foreground">
+		<main className="flex min-h-[70svh] items-center justify-center px-layout py-layout">
+			<Card className="w-full max-w-md items-center gap-layout-sm px-6 py-8 text-center">
+				<CoolingLoopScene className="w-56" />
+				<Card.Title className="text-2xl font-semibold">
+					Something Went Wrong
+				</Card.Title>
+				<Card.Description className="text-md">
 					The page could not be loaded. Try again.
-				</p>
-				<Button type="button" onClick={reset} className="mt-element">
-					<RotateCcw />
-					Try again
+				</Card.Description>
+				<Button onPress={reset}>
+					<RotateCcw className="size-4" />
+					Try Again
 				</Button>
-			</div>
+			</Card>
 		</main>
 	);
 }

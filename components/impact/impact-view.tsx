@@ -1,19 +1,21 @@
 "use client";
 
-import { Factory, Leaf, Timer, Zap } from "lucide-react";
-import { useState } from "react";
-import { PageIntro } from "@/components/page-intro";
-import { Badge } from "@/components/ui/badge";
+import { Card, Chip, Label, Meter, Slider } from "@heroui/react";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+	Factory,
+	Leaf,
+	SlidersHorizontal,
+	TrendingUp,
+	Wallet,
+	Zap,
+} from "lucide-react";
+import { useState } from "react";
+import { Panel, RollingNumber, StatTile } from "@/components/hmi";
+import { PageIntro } from "@/components/page-intro";
+import { SavingsScene } from "@/components/scenes";
 import { formatBdt } from "@/lib/demo-data";
 
-type SliderProps = {
+type AssumptionProps = {
 	label: string;
 	value: number;
 	min: number;
@@ -23,7 +25,7 @@ type SliderProps = {
 	onChange: (value: number) => void;
 };
 
-function Slider({
+function Assumption({
 	label,
 	value,
 	min,
@@ -31,23 +33,25 @@ function Slider({
 	step,
 	display,
 	onChange,
-}: SliderProps) {
+}: AssumptionProps) {
 	return (
-		<label className="flex flex-col gap-element">
-			<span className="flex justify-between gap-element text-md">
-				<span>{label}</span>
-				<span className="font-medium tabular-nums">{display}</span>
-			</span>
-			<input
-				type="range"
-				min={min}
-				max={max}
-				step={step}
-				value={value}
-				onChange={(event) => onChange(Number(event.target.value))}
-				className="w-full accent-primary"
-			/>
-		</label>
+		<Slider
+			value={value}
+			minValue={min}
+			maxValue={max}
+			step={step}
+			onChange={(next) => onChange(Array.isArray(next) ? next[0] : next)}
+			className="w-full"
+		>
+			<Label className="text-md">{label}</Label>
+			<Slider.Output className="font-mono text-md font-semibold tabular-nums">
+				{display}
+			</Slider.Output>
+			<Slider.Track>
+				<Slider.Fill />
+				<Slider.Thumb />
+			</Slider.Track>
+		</Slider>
 	);
 }
 
@@ -55,17 +59,17 @@ const sdgs = [
 	{
 		icon: Factory,
 		target: "SDG Target 9.4",
-		title: "Retrofit industry to be more efficient",
-		body: "Faultline upgrades machines factories already own, with no PLC replacement.",
+		title: "Retrofit Industry to Be More Efficient",
+		body: "FaultLine upgrades machines factories already own, with no PLC replacement.",
 		indicators: [
 			"Unplanned downtime hours per line per month",
-			"Number of lines retrofitted with Faultline",
+			"Number of lines retrofitted with FaultLine",
 		],
 	},
 	{
 		icon: Zap,
 		target: "SDG Target 7.3",
-		title: "Improve energy efficiency",
+		title: "Improve Energy Efficiency",
 		body: "Energy waste per heat and per machine becomes visible and actionable.",
 		indicators: [
 			"kWh per tonne melted, before and after",
@@ -92,172 +96,202 @@ export function ImpactView() {
 	const totalSaved = downtimeSaved + energySaved;
 	const roi = totalSaved / yearlyCost;
 	const paybackMonths = totalSaved > 0 ? (yearlyCost / totalSaved) * 12 : 0;
+	const downtimeShare = totalSaved > 0 ? (downtimeSaved / totalSaved) * 100 : 0;
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-col gap-layout px-layout-sm py-10 sm:px-layout">
+		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="Impact & ROI"
-				title="What a plant gains, in taka and in kWh"
+				eyebrow="Impact and ROI Calculator"
+				title="What a Plant Gains, in Taka and in kWh"
+				scene={<SavingsScene />}
 			>
 				Move the sliders to match a plant. The defaults are illustrative
-				assumptions for the prototype, not measured results. We will measure the
-				real values in pilot plants.
+				assumptions, not measured results. We will measure the real values in
+				pilot plants.
 			</PageIntro>
 
+			<div className="grid grid-cols-2 gap-layout-sm lg:grid-cols-4">
+				<StatTile
+					label="Yearly Savings"
+					value={<RollingNumber value={totalSaved} format={formatBdt} />}
+					tone="ok"
+				/>
+				<StatTile
+					label="FaultLine Cost, Year 1"
+					value={<RollingNumber value={yearlyCost} format={formatBdt} />}
+				/>
+				<StatTile
+					label="Return"
+					value={
+						<RollingNumber value={roi} format={(v) => `${v.toFixed(1)}×`} />
+					}
+					tone={roi >= 1 ? "ok" : "bad"}
+					framed
+				/>
+				<StatTile
+					label="Payback"
+					value={
+						<RollingNumber
+							value={paybackMonths}
+							format={(v) => `${v.toFixed(1)} mo`}
+						/>
+					}
+					tone="info"
+				/>
+			</div>
+
 			<div className="grid gap-layout-sm lg:grid-cols-[1fr_1fr]">
-				<Card>
-					<CardHeader>
-						<CardTitle className="text-lg">Plant assumptions</CardTitle>
-						<CardDescription className="text-md">
-							Edit these for any customer during a sales call.
-						</CardDescription>
-					</CardHeader>
-					<CardContent className="gap-layout-sm">
-						<Slider
-							label="Production lines monitored"
-							value={lines}
-							min={1}
-							max={6}
-							step={1}
-							display={String(lines)}
-							onChange={setLines}
-						/>
-						<Slider
-							label="Unplanned breakdowns per line per year"
-							value={failures}
-							min={1}
-							max={12}
-							step={1}
-							display={String(failures)}
-							onChange={setFailures}
-						/>
-						<Slider
-							label="Cost of one breakdown (repair + lost output)"
-							value={failureCost}
-							min={50000}
-							max={1000000}
-							step={25000}
-							display={formatBdt(failureCost)}
-							onChange={setFailureCost}
-						/>
-						<Slider
-							label="Breakdowns prevented by early warning"
-							value={prevented}
-							min={10}
-							max={80}
-							step={5}
-							display={`${prevented}%`}
-							onChange={setPrevented}
-						/>
-						<Slider
-							label="Energy use per line per month"
-							value={monthlyKwh}
-							min={50000}
-							max={1500000}
-							step={50000}
-							display={`${(monthlyKwh / 1000).toLocaleString("en-IN")} MWh`}
-							onChange={setMonthlyKwh}
-						/>
-						<Slider
-							label="Energy saved"
-							value={savingPct}
-							min={0}
-							max={10}
-							step={0.5}
-							display={`${savingPct}%`}
-							onChange={setSavingPct}
-						/>
-						<Slider
-							label="Industrial tariff per kWh (BERC June 2026 off-peak ≈ ৳11.56)"
-							value={tariff}
-							min={8}
-							max={16}
-							step={0.5}
-							display={`৳${tariff}`}
-							onChange={setTariff}
-						/>
-					</CardContent>
-				</Card>
+				<Panel
+					title="Plant Assumptions"
+					icon={<SlidersHorizontal />}
+					action={
+						<Chip size="sm" variant="soft">
+							Editable
+						</Chip>
+					}
+					bodyClassName="gap-layout"
+				>
+					<Assumption
+						label="Production Lines Monitored"
+						value={lines}
+						min={1}
+						max={6}
+						step={1}
+						display={String(lines)}
+						onChange={setLines}
+					/>
+					<Assumption
+						label="Unplanned Breakdowns per Line per Year"
+						value={failures}
+						min={1}
+						max={12}
+						step={1}
+						display={String(failures)}
+						onChange={setFailures}
+					/>
+					<Assumption
+						label="Cost of One Breakdown"
+						value={failureCost}
+						min={50000}
+						max={1000000}
+						step={25000}
+						display={formatBdt(failureCost)}
+						onChange={setFailureCost}
+					/>
+					<Assumption
+						label="Breakdowns Prevented by Early Warning"
+						value={prevented}
+						min={10}
+						max={80}
+						step={5}
+						display={`${prevented}%`}
+						onChange={setPrevented}
+					/>
+					<Assumption
+						label="Energy Use per Line per Month"
+						value={monthlyKwh}
+						min={50000}
+						max={1500000}
+						step={50000}
+						display={`${(monthlyKwh / 1000).toLocaleString("en-IN")} MWh`}
+						onChange={setMonthlyKwh}
+					/>
+					<Assumption
+						label="Energy Saved"
+						value={savingPct}
+						min={0}
+						max={10}
+						step={0.5}
+						display={`${savingPct}%`}
+						onChange={setSavingPct}
+					/>
+					<Assumption
+						label="Industrial Tariff per kWh"
+						value={tariff}
+						min={8}
+						max={16}
+						step={0.5}
+						display={`৳${tariff}`}
+						onChange={setTariff}
+					/>
+					<p className="text-sm text-muted">
+						BERC June 2026 industrial tariff: about ৳11.56 off-peak, ৳16.06
+						peak.
+					</p>
+				</Panel>
 
 				<div className="flex flex-col gap-layout-sm">
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-lg">Yearly result</CardTitle>
-							<Badge variant="outline" className="w-fit">
+					<Panel
+						title="Yearly Result"
+						icon={<TrendingUp />}
+						action={
+							<Chip size="sm" color="warning" variant="soft">
 								Illustrative
-							</Badge>
-						</CardHeader>
-						<CardContent className="gap-layout-sm">
-							<div className="grid grid-cols-2 gap-layout-sm">
-								<div>
-									<p className="text-md text-muted-foreground">Savings</p>
-									<p className="text-2xl font-semibold tabular-nums text-emerald-500">
-										{formatBdt(totalSaved)}
-									</p>
-								</div>
-								<div>
-									<p className="text-md text-muted-foreground">
-										Faultline cost (year 1)
-									</p>
-									<p className="text-2xl font-semibold tabular-nums">
-										{formatBdt(yearlyCost)}
-									</p>
-								</div>
-								<div>
-									<p className="text-md text-muted-foreground">Return</p>
-									<p className="text-2xl font-semibold tabular-nums">
-										{roi.toFixed(1)}×
-									</p>
-								</div>
-								<div>
-									<p className="text-md text-muted-foreground">Payback</p>
-									<p className="text-2xl font-semibold tabular-nums">
-										{paybackMonths.toFixed(1)} months
-									</p>
-								</div>
-							</div>
-							<div className="flex flex-col gap-1 text-md text-muted-foreground">
-								<p>
-									Downtime avoided: {formatBdt(downtimeSaved)} · Energy saved:{" "}
-									{formatBdt(energySaved)}
+							</Chip>
+						}
+					>
+						<div>
+							<div className="flex flex-col gap-1">
+								<p className="text-md text-muted">Total Savings per Year</p>
+								<p className="font-mono text-4xl font-semibold tabular-nums text-success">
+									<RollingNumber value={totalSaved} format={formatBdt} />
 								</p>
-								<p>
-									Cost = {formatBdt(subscription)} per month subscription +{" "}
-									{formatBdt(onboarding)} onboarding ({lines} line
-									{lines > 1 ? "s" : ""} × ৳32,500 average).
+								<p className="text-md text-muted">
+									{roi.toFixed(1)}× return on {formatBdt(yearlyCost)} in year 1
 								</p>
 							</div>
-						</CardContent>
-					</Card>
+						</div>
+						<Meter
+							value={downtimeShare}
+							color="success"
+							aria-label="Share of savings from downtime avoided"
+						>
+							<Label className="text-sm text-muted">
+								Downtime {formatBdt(downtimeSaved)} · Energy{" "}
+								{formatBdt(energySaved)}
+							</Label>
+							<Meter.Output className="font-mono text-sm" />
+							<Meter.Track>
+								<Meter.Fill />
+							</Meter.Track>
+						</Meter>
+						<p className="text-sm text-muted">
+							Cost = {formatBdt(subscription)} per month subscription +{" "}
+							{formatBdt(onboarding)} onboarding ({lines} line
+							{lines > 1 ? "s" : ""} × ৳32,500 average).
+						</p>
+					</Panel>
 
 					<div className="grid gap-layout-sm sm:grid-cols-2">
-						<Card size="sm">
-							<CardHeader>
-								<Timer className="size-5 text-primary" />
-								<CardTitle className="text-md">Downtime avoided</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<p className="text-2xl font-semibold tabular-nums">
+						<Card className="gap-element px-5 py-4">
+							<Card.Header className="flex-row items-center gap-element">
+								<span className="flex size-9 items-center justify-center rounded-xl bg-success-soft text-success">
+									<Wallet className="size-5" />
+								</span>
+								<Card.Title>Downtime Avoided</Card.Title>
+							</Card.Header>
+							<Card.Content className="gap-0">
+								<p className="font-mono text-3xl font-semibold tabular-nums">
 									{Math.round(lines * failures * (prevented / 100) * 10) / 10}
 								</p>
-								<p className="text-md text-muted-foreground">
-									breakdowns per year
-								</p>
-							</CardContent>
+								<p className="text-md text-muted">breakdowns per year</p>
+							</Card.Content>
 						</Card>
-						<Card size="sm">
-							<CardHeader>
-								<Leaf className="size-5 text-primary" />
-								<CardTitle className="text-md">Energy saved</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<p className="text-2xl font-semibold tabular-nums">
+						<Card className="gap-element px-5 py-4">
+							<Card.Header className="flex-row items-center gap-element">
+								<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+									<Leaf className="size-5" />
+								</span>
+								<Card.Title>Energy Saved</Card.Title>
+							</Card.Header>
+							<Card.Content className="gap-0">
+								<p className="font-mono text-3xl font-semibold tabular-nums">
 									{Math.round(kwhSaved / 1000).toLocaleString("en-IN")} MWh
 								</p>
-								<p className="text-md text-muted-foreground">
+								<p className="text-md text-muted">
 									per year. CO₂ avoided = MWh × grid emission factor.
 								</p>
-							</CardContent>
+							</Card.Content>
 						</Card>
 					</div>
 				</div>
@@ -265,26 +299,28 @@ export function ImpactView() {
 
 			<div className="grid gap-layout-sm md:grid-cols-2">
 				{sdgs.map((sdg) => (
-					<Card key={sdg.target}>
-						<CardHeader>
-							<sdg.icon className="size-6 text-primary" />
-							<CardDescription className="text-md font-medium text-primary">
+					<Panel
+						key={sdg.target}
+						title={
+							<span className="flex items-center gap-element">
+								<sdg.icon className="size-4 text-accent" />
 								{sdg.target}
-							</CardDescription>
-							<CardTitle className="text-lg">{sdg.title}</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<p className="text-md leading-7 text-muted-foreground">
-								{sdg.body}
-							</p>
-							<p className="text-md font-medium">What we measure</p>
-							<ul className="flex flex-col gap-1 text-md text-muted-foreground">
-								{sdg.indicators.map((indicator) => (
-									<li key={indicator}>· {indicator}</li>
-								))}
-							</ul>
-						</CardContent>
-					</Card>
+							</span>
+						}
+					>
+						<p className="text-lg font-semibold">{sdg.title}</p>
+						<p className="text-md leading-7 text-muted">{sdg.body}</p>
+						<p className="text-md font-semibold">What We Measure</p>
+						<ul className="flex flex-wrap gap-element">
+							{sdg.indicators.map((indicator) => (
+								<li key={indicator}>
+									<Chip variant="soft" color="accent">
+										{indicator}
+									</Chip>
+								</li>
+							))}
+						</ul>
+					</Panel>
 				))}
 			</div>
 		</main>

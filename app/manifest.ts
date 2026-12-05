@@ -4,19 +4,24 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "Faultline",
-		short_name: "Faultline",
+		name: "FaultLine",
+		short_name: "FaultLine",
 		description:
-			"AI sidecar for legacy SCADA: early failure warnings and Bangla root-cause guidance.",
+			"Industry Telemetry Copilot: early failure warnings and Bangla root-cause guidance for the SCADA a plant already runs.",
 		start_url: "/",
 		display: "standalone",
-		background_color: "#1f2326",
-		theme_color: "#0f766e",
+		background_color: "#e9edf1",
+		theme_color: "#1c2533",
 		icons: [
 			{
 				src: "/icon.svg",
 				sizes: "any",
 				type: "image/svg+xml",
+			},
+			{
+				src: "/apple-icon",
+				sizes: "180x180",
+				type: "image/png",
 			},
 		],
 	};

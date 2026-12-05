@@ -91,9 +91,9 @@ export const ALARM_FLOOD: Alarm[] = Array.from({ length: 47 }, (_, i) => {
 });
 
 export const GROUP_LABEL: Record<Alarm["group"], string> = {
-	cooling: "Coil cooling loop",
-	furnace: "Furnace protection",
-	power: "Power and inverter",
+	cooling: "Coil Cooling Loop",
+	furnace: "Furnace Protection",
+	power: "Power and Inverter",
 	auxiliary: "Auxiliaries",
 };
 
@@ -113,16 +113,16 @@ export const ROOT_CAUSE: Record<
 	}
 > = {
 	en: {
-		title: "Root cause: cooling water pump P-201 bearing wear",
+		title: "Root Cause: Cooling Water Pump P-201 Bearing Wear",
 		summary:
 			"Pump P-201 is losing flow. Less cooling water reaches the coil, so the coil heats up and the furnace protection trips. Almost every one of the 47 alarms follows from this single fault.",
-		evidenceTitle: "Why Faultline thinks so",
+		evidenceTitle: "Why FaultLine Thinks So",
 		evidence: [
 			"Pump vibration started rising about 2 hours before the first alarm.",
 			"Cooling flow fell while pump current stayed the same, a typical bearing wear pattern.",
 			"Coil temperature alarms appeared only after the flow drop, never before it.",
 		],
-		stepsTitle: "What to do now",
+		stepsTitle: "What to Do Now",
 		steps: [
 			"Reduce furnace power step by step to 70%. Do not stop mid-heat if it is safe to finish.",
 			"Start standby pump P-202 and confirm flow is back above 38 m³/h.",

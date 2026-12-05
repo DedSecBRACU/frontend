@@ -23,7 +23,7 @@ export default function GlobalError({
 			>
 				<main style={{ maxWidth: "28rem", textAlign: "center" }}>
 					<h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>
-						Something went wrong
+						Something Went Wrong
 					</h1>
 					<p style={{ color: "#52606d", margin: "0 0 1.5rem" }}>
 						The application could not be loaded. Try again.

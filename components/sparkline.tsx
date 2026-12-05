@@ -19,7 +19,7 @@ export function Sparkline({
 	max,
 	threshold,
 	className,
-	strokeClassName = "stroke-primary",
+	strokeClassName = "stroke-accent",
 	label,
 }: SparklineProps) {
 	const range = max - min || 1;

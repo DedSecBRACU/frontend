@@ -1,24 +1,28 @@
 "use client";
 
 import {
-	BrainCircuit,
+	Alert,
+	Button,
+	Card,
+	Chip,
+	Label,
+	Meter,
+	ToggleButton,
+	ToggleButtonGroup,
+} from "@heroui/react";
+import {
+	BellRing,
 	CheckCircle2,
+	Layers,
 	ListChecks,
 	RotateCcw,
 	Search,
-	ShieldAlert,
+	SearchCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { Panel, StatTile } from "@/components/hmi";
 import { PageIntro } from "@/components/page-intro";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { AlarmFunnelScene } from "@/components/scenes";
 import {
 	ALARM_FLOOD,
 	type Alarm,
@@ -28,11 +32,11 @@ import {
 } from "@/lib/alarm-data";
 import { cn } from "@/lib/utils";
 
-const priorityClass: Record<Alarm["priority"], string> = {
-	high: "text-red-500",
-	medium: "text-amber-500",
-	low: "text-muted-foreground",
-};
+const priorityColor = {
+	high: "danger",
+	medium: "warning",
+	low: "default",
+} as const;
 
 const groupOrder: Alarm["group"][] = [
 	"cooling",
@@ -50,183 +54,206 @@ export function AlarmTriage() {
 		group,
 		count: ALARM_FLOOD.filter((alarm) => alarm.group === group).length,
 	}));
+	const high = ALARM_FLOOD.filter((alarm) => alarm.priority === "high").length;
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-col gap-layout px-layout-sm py-10 sm:px-layout">
+		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="Alarm triage"
-				title="47 alarms in 60 seconds. One real problem."
+				eyebrow="MELT-SHOP-02 · Furnace IF-2 · 09:47"
+				title="47 Alarms in 60 Seconds. One Real Problem."
+				scene={<AlarmFunnelScene />}
 			>
-				When a line trips, legacy SCADA floods the operator with cascading
-				alarms. Faultline groups alarms that move together, traces them back in
-				time, and points to the one cause worth fixing first.
+				When a line trips, a standard SCADA screen floods the operator with
+				cascading alarms. FaultLine groups alarms that move together, traces
+				them back in time, and points to the one cause worth fixing first.
 			</PageIntro>
 
-			<div className="grid gap-layout-sm lg:grid-cols-[1fr_1.3fr]">
-				<Card>
-					<CardHeader>
-						<CardTitle className="flex items-center gap-element text-lg">
-							<ShieldAlert className="size-5 text-red-500" />
-							Alarm list
-							<Badge variant="destructive">{ALARM_FLOOD.length} active</Badge>
-						</CardTitle>
-						<CardDescription className="text-md">
-							Furnace IF-2 · 09:47 · as the operator sees it today
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<div className="flex max-h-[28rem] flex-col overflow-y-auto rounded-lg border font-mono text-md">
-							{ALARM_FLOOD.map((alarm, index) => (
-								<div
-									key={`${alarm.tag}-${index}`}
-									className={cn(
-										"grid grid-cols-[4.5rem_5.5rem_1fr] gap-element border-b px-3 py-1.5 last:border-b-0",
-										grouped && alarm.group !== "cooling" && "opacity-40",
-									)}
-								>
-									<span className="text-muted-foreground">{alarm.time}</span>
-									<span className={priorityClass[alarm.priority]}>
-										{alarm.tag}
-									</span>
-									<span className="truncate">{alarm.message}</span>
-								</div>
-							))}
-						</div>
-					</CardContent>
-				</Card>
+			<div className="grid grid-cols-2 gap-layout-sm lg:grid-cols-4">
+				<StatTile
+					label="Active Alarms"
+					value={ALARM_FLOOD.length}
+					tone="bad"
+					dot
+				/>
+				<StatTile label="High Priority" value={high} tone="bad" />
+				<StatTile
+					label="Alarm Groups"
+					value={grouped ? counts.length : "-"}
+					tone={grouped ? "info" : "plain"}
+				/>
+				<StatTile
+					label="Root Cause"
+					value={grouped ? "P-201" : "Unknown"}
+					tone={grouped ? "warn" : "plain"}
+					framed={grouped}
+				/>
+			</div>
 
-				<div className="flex flex-col gap-layout-sm">
-					{!grouped ? (
-						<Card className="border-dashed">
-							<CardContent className="items-center gap-layout-sm py-10 text-center">
-								<BrainCircuit className="size-10 text-primary" />
-								<p className="text-lg font-medium">
-									Let Faultline find the root cause
-								</p>
-								<p className="max-w-md text-md text-muted-foreground">
+			<div className="grid gap-layout-sm lg:grid-cols-[1fr_1.3fr]">
+				<Panel
+					title="Alarm List"
+					icon={<BellRing />}
+					action={
+						<Chip color="danger" variant="soft" size="sm">
+							{ALARM_FLOOD.length} Active
+						</Chip>
+					}
+					bodyClassName="p-0"
+				>
+					<div className="flex max-h-[34rem] flex-col overflow-y-auto font-mono text-md">
+						{ALARM_FLOOD.map((alarm, index) => (
+							<div
+								key={`${alarm.tag}-${index}`}
+								className={cn(
+									"grid grid-cols-[4.5rem_6rem_1fr] items-center gap-element border-b border-separator px-5 py-1.5 transition-opacity last:border-b-0",
+									grouped && alarm.group !== "cooling" && "opacity-35",
+									grouped && alarm.group === "cooling" && "bg-warning-soft",
+								)}
+							>
+								<span className="text-muted">{alarm.time}</span>
+								<Chip
+									size="sm"
+									variant="soft"
+									color={priorityColor[alarm.priority]}
+									className="w-fit font-mono"
+								>
+									{alarm.tag}
+								</Chip>
+								<span className="truncate">{alarm.message}</span>
+							</div>
+						))}
+					</div>
+				</Panel>
+				{!grouped ? (
+					<div key="idle">
+						<Card className="h-full items-center justify-center gap-layout-sm px-6 py-10 text-center">
+							<AlarmFunnelScene className="w-full max-w-64" />
+							<Card.Header className="items-center">
+								<Card.Title className="text-xl">
+									Let FaultLine Find the Root Cause
+								</Card.Title>
+								<Card.Description className="max-w-md text-md">
 									Groups correlated alarms, checks which tag moved first, and
 									matches the pattern to known failure modes of this furnace.
-								</p>
-								<Button size="lg" onClick={() => setGrouped(true)}>
-									<Search />
-									Analyze alarm flood
-								</Button>
-							</CardContent>
+								</Card.Description>
+							</Card.Header>
+							<Button size="lg" onPress={() => setGrouped(true)}>
+								<Search className="size-4" />
+								Analyze Alarm Flood
+							</Button>
 						</Card>
-					) : (
-						<>
-							<Card>
-								<CardHeader>
-									<div className="flex flex-wrap items-center justify-between gap-element">
-										<Badge variant="outline" className="text-md">
-											{cause.confidence}
-										</Badge>
-										<div className="flex rounded-lg bg-muted p-1">
-											{(["bn", "en"] as const).map((option) => (
-												<button
-													key={option}
-													type="button"
-													onClick={() => setLang(option)}
-													aria-pressed={lang === option}
-													className={cn(
-														"rounded-md px-3 py-1 text-md",
-														lang === option
-															? "bg-background shadow-xs"
-															: "text-muted-foreground",
-														option === "bn" && "font-bengali",
-													)}
-												>
-													{option === "bn" ? "বাংলা" : "English"}
-												</button>
-											))}
-										</div>
-									</div>
-									<CardTitle
+					</div>
+				) : (
+					<div key="result" className="flex flex-col gap-layout-sm">
+						<Panel
+							title={
+								<span className={cn(lang === "bn" && "font-bengali")}>
+									{cause.title}
+								</span>
+							}
+							action={
+								<ToggleButtonGroup
+									size="sm"
+									selectionMode="single"
+									disallowEmptySelection
+									selectedKeys={new Set([lang])}
+									onSelectionChange={(keys) =>
+										setLang(keys.has("en") ? "en" : "bn")
+									}
+									aria-label="Language"
+								>
+									<ToggleButton id="bn" className="font-bengali">
+										বাংলা
+									</ToggleButton>
+									<ToggleButton id="en">
+										<ToggleButtonGroup.Separator />
+										English
+									</ToggleButton>
+								</ToggleButtonGroup>
+							}
+							bodyClassName={cn(
+								"text-md leading-7",
+								lang === "bn" && "font-bengali",
+							)}
+						>
+							<Chip color="warning" variant="soft" className="w-fit">
+								{cause.confidence}
+							</Chip>
+							<p className="text-muted">{cause.summary}</p>
+							<div className="flex flex-col gap-element">
+								<p className="font-semibold">{cause.evidenceTitle}</p>
+								<ul className="flex flex-col gap-1 text-muted">
+									{cause.evidence.map((line) => (
+										<li key={line} className="flex gap-element">
+											<CheckCircle2 className="mt-1.5 size-4 shrink-0 text-success" />
+											{line}
+										</li>
+									))}
+								</ul>
+							</div>
+							<div className="flex flex-col gap-element">
+								<p className="flex items-center gap-element font-semibold">
+									<ListChecks className="size-4 text-accent" />
+									{cause.stepsTitle}
+								</p>
+								<ol className="flex flex-col gap-element">
+									{cause.steps.map((step, index) => (
+										<li key={step} className="flex gap-element">
+											<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-chrome font-mono text-sm text-chrome-foreground">
+												{index + 1}
+											</span>
+											{step}
+										</li>
+									))}
+								</ol>
+							</div>
+							<Alert status="warning">
+								<Alert.Indicator />
+								<Alert.Content>
+									<Alert.Description>{cause.note}</Alert.Description>
+								</Alert.Content>
+							</Alert>
+						</Panel>
+
+						<Panel title="Alarm Groups" icon={<Layers />}>
+							{counts.map((item) => (
+								<Meter
+									key={item.group}
+									value={item.count}
+									maxValue={ALARM_FLOOD.length}
+									size="sm"
+									color={item.group === "cooling" ? "warning" : "default"}
+									aria-label={GROUP_LABEL[item.group]}
+								>
+									<Label
 										className={cn(
-											"text-xl leading-snug",
-											lang === "bn" && "font-bengali",
+											"text-sm",
+											item.group === "cooling" ? "font-semibold" : "text-muted",
 										)}
 									>
-										{cause.title}
-									</CardTitle>
-								</CardHeader>
-								<CardContent
-									className={cn(
-										"gap-layout-sm text-md leading-7",
-										lang === "bn" && "font-bengali",
-									)}
-								>
-									<p className="text-muted-foreground">{cause.summary}</p>
-									<div className="flex flex-col gap-element">
-										<p className="font-medium">{cause.evidenceTitle}</p>
-										<ul className="flex flex-col gap-1 text-muted-foreground">
-											{cause.evidence.map((line) => (
-												<li key={line} className="flex gap-element">
-													<CheckCircle2 className="mt-1.5 size-4 shrink-0 text-primary" />
-													{line}
-												</li>
-											))}
-										</ul>
-									</div>
-									<div className="flex flex-col gap-element">
-										<p className="flex items-center gap-element font-medium">
-											<ListChecks className="size-4 text-primary" />
-											{cause.stepsTitle}
-										</p>
-										<ol className="flex flex-col gap-element">
-											{cause.steps.map((step, index) => (
-												<li key={step} className="flex gap-element">
-													<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-sm">
-														{index + 1}
-													</span>
-													{step}
-												</li>
-											))}
-										</ol>
-									</div>
-									<p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2">
-										{cause.note}
-									</p>
-								</CardContent>
-							</Card>
-
-							<Card size="sm">
-								<CardHeader>
-									<CardTitle className="text-md">Alarm groups</CardTitle>
-								</CardHeader>
-								<CardContent>
-									{counts.map((item) => (
-										<div
-											key={item.group}
-											className="flex items-center justify-between text-md"
-										>
-											<span
-												className={cn(
-													item.group === "cooling"
-														? "font-medium"
-														: "text-muted-foreground",
-												)}
-											>
-												{GROUP_LABEL[item.group]}
-												{item.group === "cooling" && " · root cause"}
-											</span>
-											<span className="tabular-nums">{item.count}</span>
-										</div>
-									))}
-									<Button
-										variant="ghost"
-										size="sm"
-										className="w-fit"
-										onClick={() => setGrouped(false)}
-									>
-										<RotateCcw />
-										Show raw flood again
-									</Button>
-								</CardContent>
-							</Card>
-						</>
-					)}
-				</div>
+										{GROUP_LABEL[item.group]}
+										{item.group === "cooling" && " · Root Cause"}
+									</Label>
+									<Meter.Output className="font-mono text-sm">
+										{item.count}
+									</Meter.Output>
+									<Meter.Track>
+										<Meter.Fill />
+									</Meter.Track>
+								</Meter>
+							))}
+							<Button
+								variant="ghost"
+								size="sm"
+								className="w-fit"
+								onPress={() => setGrouped(false)}
+							>
+								<RotateCcw className="size-4" />
+								Show Raw Flood Again
+							</Button>
+						</Panel>
+					</div>
+				)}
 			</div>
 		</main>
 	);

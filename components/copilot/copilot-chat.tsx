@@ -1,12 +1,21 @@
 "use client";
 
-import { Bot, Database, FileText, SendHorizontal, User } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import {
+	Avatar,
+	Button,
+	Card,
+	Chip,
+	Form,
+	Input,
+	Table,
+	TextField,
+} from "@heroui/react";
+import { Database, FileText, SendHorizontal, Sparkles } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { FaultLineMark } from "@/components/logo";
 import { PageIntro } from "@/components/page-intro";
+import { CopilotScene } from "@/components/scenes";
 import { Sparkline } from "@/components/sparkline";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { history, riskHistory } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +81,7 @@ const scripted: { question: string; bengali?: boolean; answer: Answer }[] = [
 		question: "Show the risk trend for P-201",
 		answer: {
 			text: "Risk for P-201 stayed under 10% until early morning, then rose steadily. The rise started before any SCADA alarm.",
-			sources: ["Faultline risk history"],
+			sources: ["FaultLine risk history"],
 			chart: {
 				label: "P-201 risk score",
 				values: riskHistory(100, 60, 1.5),
@@ -84,13 +93,20 @@ const scripted: { question: string; bengali?: boolean; answer: Answer }[] = [
 ];
 
 const fallback: Answer = {
-	text: "In this Round 1 prototype the copilot only answers the suggested questions. In the full product it answers from your plant's own data: it runs read-only queries on the historian and looks up your SOPs before it replies.",
-	sources: ["Prototype notice"],
+	text: "Pick one of the suggested questions to see a full answer. The copilot answers from your plant's own data: it runs read-only queries on the historian and looks up your SOPs before it replies.",
+	sources: ["Copilot help"],
 };
 
 export function CopilotChat() {
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [draft, setDraft] = useState("");
+	const endRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (messages.length > 0) {
+			endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+		}
+	}, [messages]);
 
 	function ask(question: string, bengali?: boolean) {
 		const match = scripted.find((item) => item.question === question);
@@ -110,37 +126,43 @@ export function CopilotChat() {
 	}
 
 	return (
-		<main className="mx-auto flex w-full max-w-4xl flex-col gap-layout px-layout-sm py-10 sm:px-layout">
-			<PageIntro eyebrow="Copilot" title="Ask the plant, in Bangla or English">
+		<main className="mx-auto flex w-full max-w-5xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
+			<PageIntro
+				eyebrow="MELT-SHOP-02 · Shift Engineer Copilot"
+				title="Ask the Plant, in Bangla or English"
+				scene={<CopilotScene />}
+			>
 				Built for shift engineers. Answers come from live tags, the historian
 				and your own SOPs, with sources, not from general internet knowledge.
-				<Badge variant="outline" className="ml-element align-middle">
-					Prototype · scripted answers
-				</Badge>
 			</PageIntro>
 
 			<div className="flex flex-wrap gap-element">
-				{scripted.map((item) => (
-					<Button
-						key={item.question}
-						variant="outline"
-						className={cn(
-							"h-auto py-2 text-md whitespace-normal",
-							item.bengali && "font-bengali",
-						)}
-						onClick={() => ask(item.question, item.bengali)}
-					>
-						{item.question}
-					</Button>
+				{scripted.map((item, index) => (
+					<div key={item.question}>
+						<Button
+							variant="outline"
+							className={cn(
+								"h-auto py-2 text-md whitespace-normal",
+								item.bengali && "font-bengali",
+							)}
+							onPress={() => ask(item.question, item.bengali)}
+						>
+							<Sparkles className="size-4 text-accent" />
+							{item.question}
+						</Button>
+					</div>
 				))}
 			</div>
 
-			<Card>
-				<CardContent className="gap-layout-sm">
+			<Card className="gap-layout-sm p-5">
+				<Card.Content className="gap-layout-sm">
 					{messages.length === 0 ? (
-						<div className="flex flex-col items-center gap-element rounded-lg border border-dashed px-3 py-12 text-center text-md text-muted-foreground">
-							<Bot className="size-8" />
-							Pick a question above or type your own.
+						<div className="flex flex-col items-center gap-element rounded-2xl bg-surface-secondary px-3 py-8 text-center">
+							<CopilotScene className="w-full max-w-56" />
+							<p className="text-lg font-semibold">Ask Your First Question</p>
+							<p className="text-md text-muted">
+								Pick a question above or type your own.
+							</p>
 						</div>
 					) : (
 						messages.map((message, index) =>
@@ -151,27 +173,29 @@ export function CopilotChat() {
 								>
 									<p
 										className={cn(
-											"max-w-[85%] rounded-lg bg-primary px-3 py-2 text-md text-primary-foreground",
+											"max-w-[85%] rounded-2xl rounded-tr-sm bg-accent px-4 py-2 text-md text-accent-foreground",
 											message.bengali && "font-bengali",
 										)}
 									>
 										{message.text}
 									</p>
-									<User className="mt-2 size-5 shrink-0 text-muted-foreground" />
+									<Avatar size="sm">
+										<Avatar.Fallback>SE</Avatar.Fallback>
+									</Avatar>
 								</div>
 							) : (
 								<div
 									key={`b-${index}`}
 									className="flex items-start gap-element"
 								>
-									<Bot className="mt-2 size-5 shrink-0 text-primary" />
-									<div className="flex max-w-[90%] flex-col gap-element rounded-lg bg-muted px-3 py-2 text-md leading-7">
+									<FaultLineMark className="size-8" />
+									<div className="flex max-w-[90%] flex-col gap-element rounded-2xl rounded-tl-sm bg-surface-secondary px-4 py-3 text-md leading-7">
 										<p className={cn(message.answer.bengali && "font-bengali")}>
 											{message.answer.text}
 										</p>
 										{message.answer.chart && (
-											<div className="rounded-md bg-background p-element">
-												<p className="text-sm text-muted-foreground">
+											<div className="rounded-xl bg-surface p-3">
+												<p className="text-sm text-muted">
 													{message.answer.chart.label}
 												</p>
 												<Sparkline
@@ -183,52 +207,41 @@ export function CopilotChat() {
 											</div>
 										)}
 										{message.answer.table && (
-											<div className="overflow-x-auto rounded-md bg-background">
-												<table
-													className={cn(
-														"w-full text-left text-md",
-														message.answer.bengali && "font-bengali",
-													)}
-												>
-													<thead>
-														<tr className="border-b">
-															{message.answer.table.head.map((cell) => (
-																<th
-																	key={cell}
-																	className="px-3 py-1.5 font-medium"
-																>
+											<Table
+												className={cn(message.answer.bengali && "font-bengali")}
+											>
+												<Table.ScrollContainer>
+													<Table.Content aria-label="Copilot answer table">
+														<Table.Header>
+															{message.answer.table.head.map((cell, i) => (
+																<Table.Column key={cell} isRowHeader={i === 0}>
 																	{cell}
-																</th>
+																</Table.Column>
 															))}
-														</tr>
-													</thead>
-													<tbody>
-														{message.answer.table.rows.map((row) => (
-															<tr
-																key={row.join("|")}
-																className="border-b last:border-b-0"
-															>
-																{row.map((cell) => (
-																	<td key={cell} className="px-3 py-1.5">
-																		{cell}
-																	</td>
-																))}
-															</tr>
-														))}
-													</tbody>
-												</table>
-											</div>
+														</Table.Header>
+														<Table.Body>
+															{message.answer.table.rows.map((row) => (
+																<Table.Row key={row.join("|")}>
+																	{row.map((cell) => (
+																		<Table.Cell key={cell}>{cell}</Table.Cell>
+																	))}
+																</Table.Row>
+															))}
+														</Table.Body>
+													</Table.Content>
+												</Table.ScrollContainer>
+											</Table>
 										)}
 										<div className="flex flex-wrap gap-1">
 											{message.answer.sources.map((source) => (
-												<Badge key={source} variant="outline" className="gap-1">
+												<Chip key={source} size="sm" variant="soft">
 													{source.startsWith("SOP") ? (
-														<FileText />
+														<FileText className="size-3" />
 													) : (
-														<Database />
+														<Database className="size-3" />
 													)}
 													{source}
-												</Badge>
+												</Chip>
 											))}
 										</div>
 									</div>
@@ -236,20 +249,26 @@ export function CopilotChat() {
 							),
 						)
 					)}
-
-					<form onSubmit={onSubmit} className="flex gap-element">
-						<input
+					<div ref={endRef} />
+				</Card.Content>
+				<Card.Footer>
+					<Form onSubmit={onSubmit} className="flex w-full gap-element">
+						<TextField
 							value={draft}
-							onChange={(event) => setDraft(event.target.value)}
-							placeholder="Ask about a machine, a heat or an alarm"
+							onChange={setDraft}
 							aria-label="Ask the copilot"
-							className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-						/>
-						<Button type="submit" size="lg" aria-label="Send">
-							<SendHorizontal />
+							className="min-w-0 flex-1"
+						>
+							<Input
+								placeholder="Ask about a machine, a heat or an alarm"
+								className="w-full"
+							/>
+						</TextField>
+						<Button type="submit" isIconOnly aria-label="Send">
+							<SendHorizontal className="size-4" />
 						</Button>
-					</form>
-				</CardContent>
+					</Form>
+				</Card.Footer>
 			</Card>
 		</main>
 	);

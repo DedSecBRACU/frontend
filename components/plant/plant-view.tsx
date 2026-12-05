@@ -1,37 +1,48 @@
 "use client";
 
 import {
-	AlertTriangle,
-	BrainCircuit,
-	CheckCircle2,
+	Alert,
+	Button,
+	Card,
+	Chip,
+	Label,
+	Meter,
+	ToggleButton,
+	ToggleButtonGroup,
+} from "@heroui/react";
+import {
+	Activity,
+	BellRing,
 	FastForward,
+	Gauge,
 	Pause,
 	Play,
 	RotateCcw,
+	ScrollText,
 	Siren,
+	Timer,
+	Waypoints,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import {
+	Panel,
+	StatTile,
+	type Tone,
+	ToneDot,
+	toneColor,
+} from "@/components/hmi";
 import { PageIntro } from "@/components/page-intro";
 import { PlantDiagram } from "@/components/plant/plant-diagram";
+import { CoolingLoopScene } from "@/components/scenes";
 import { Sparkline } from "@/components/sparkline";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { useDemoClock } from "@/hooks/use-demo-clock";
 import {
 	AI_WARNING_SECOND,
 	CYCLE_SECONDS,
+	firstSecond,
 	formatValue,
 	history,
-	LEGACY_TRIP_SECOND,
-	legacyTrips,
 	PLANT_MINUTES_PER_SECOND,
 	plantLeadMinutes,
 	RISK_LABEL,
@@ -39,28 +50,30 @@ import {
 	riskAt,
 	riskHistory,
 	riskLevel,
+	SCADA_TRIP_SECOND,
 	sampleAt,
+	scadaTrips,
 	TAGS,
 	type TagKey,
 } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 
-const levelText: Record<RiskLevel, string> = {
-	normal: "text-emerald-500",
-	degrading: "text-amber-500",
-	fault: "text-red-500",
+const levelTone: Record<RiskLevel, Tone> = {
+	normal: "ok",
+	degrading: "warn",
+	fault: "bad",
 };
 
-const levelBar: Record<RiskLevel, string> = {
-	normal: "bg-emerald-500",
-	degrading: "bg-amber-500",
-	fault: "bg-red-500",
+const levelText: Record<RiskLevel, string> = {
+	normal: "text-success",
+	degrading: "text-amber-600",
+	fault: "text-danger",
 };
 
 const levelStroke: Record<RiskLevel, string> = {
-	normal: "stroke-emerald-500",
-	degrading: "stroke-amber-500",
-	fault: "stroke-red-500",
+	normal: "stroke-success",
+	degrading: "stroke-warning",
+	fault: "stroke-danger",
 };
 
 const driverKeys: TagKey[] = [
@@ -68,6 +81,50 @@ const driverKeys: TagKey[] = [
 	"pumpVibration",
 	"waterTemp",
 	"powerFactor",
+];
+
+const FAULT_SECOND = firstSecond((t) => riskAt(t) >= 70);
+
+type LogEvent = {
+	at: number;
+	text: string;
+	tone: Tone;
+	source: "ai" | "scada" | "plant";
+};
+
+const EVENTS: LogEvent[] = [
+	{ at: 0, text: "Heat 214 started on IF-2", tone: "plain", source: "plant" },
+	{ at: 6, text: "All tags inside learned normal", tone: "ok", source: "ai" },
+	{
+		at: AI_WARNING_SECOND,
+		text: "Drift: P-201 vibration up, FT-201 flow down",
+		tone: "warn",
+		source: "ai",
+	},
+	{
+		at: AI_WARNING_SECOND + 1,
+		text: "SMS sent to shift engineer",
+		tone: "info",
+		source: "ai",
+	},
+	{
+		at: FAULT_SECOND,
+		text: "Fault likely: P-201 bearing wear",
+		tone: "bad",
+		source: "ai",
+	},
+	{
+		at: SCADA_TRIP_SECOND,
+		text: "ALARM FT-201 cooling water flow LOW",
+		tone: "bad",
+		source: "scada",
+	},
+	{
+		at: SCADA_TRIP_SECOND + 1,
+		text: "Alarm flood: 47 alarms in 60 s",
+		tone: "bad",
+		source: "scada",
+	},
 ];
 
 function plantClock(t: number) {
@@ -85,8 +142,8 @@ export function PlantView() {
 	const baseline = sampleAt(0);
 	const risk = riskAt(t);
 	const level = riskLevel(risk);
-	const trips = legacyTrips(sample);
-	const legacyTripped = trips.length > 0;
+	const trips = scadaTrips(sample);
+	const scadaTripped = trips.length > 0;
 
 	const deviations = driverKeys.map((key) => {
 		const tag = TAGS.find((item) => item.key === key);
@@ -101,120 +158,126 @@ export function PlantView() {
 		}))
 		.sort((a, b) => b.share - a.share);
 
+	const events = EVENTS.filter(
+		(event) => event.at <= t && (aiView ? true : event.source !== "ai"),
+	).reverse();
+
+	const suspect = level === "normal" ? "None" : "P-201";
+	const confidence =
+		level === "normal" ? "-" : `${Math.min(97, 60 + risk / 3).toFixed(0)}%`;
+
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-col gap-layout px-layout-sm py-10 sm:px-layout">
+		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="Live plant · Melt shop line 2"
-				title="Induction furnace IF-2"
+				eyebrow="MELT-SHOP-02 · Line 2 · Induction Furnace IF-2"
+				title="Live Plant"
+				scene={<CoolingLoopScene />}
 			>
-				The same live tags, two ways. The legacy SCADA view only alarms when one
-				tag crosses a fixed limit. The AI view watches all tags together and
-				warns while there is still time to act. Demo time is compressed: 1
-				second here is {PLANT_MINUTES_PER_SECOND} minutes of plant time.
+				The same tags, two ways. A standard SCADA alarm fires only when one tag
+				crosses a fixed limit. FaultLine watches all tags together and warns
+				while there is still time to act. 1 second here is{" "}
+				{PLANT_MINUTES_PER_SECOND} minutes of plant time.
 			</PageIntro>
 
-			<div className="flex flex-col gap-element rounded-xl border p-element sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex rounded-lg bg-muted p-1" role="tablist">
-					<button
-						type="button"
-						role="tab"
-						aria-selected={!aiView}
-						onClick={() => setAiView(false)}
-						className={cn(
-							"flex flex-1 items-center justify-center gap-element rounded-md px-3 py-1.5 text-md whitespace-nowrap",
-							!aiView ? "bg-background shadow-xs" : "text-muted-foreground",
-						)}
-					>
-						<Siren className="size-4" />
-						Legacy SCADA
-					</button>
-					<button
-						type="button"
-						role="tab"
-						aria-selected={aiView}
-						onClick={() => setAiView(true)}
-						className={cn(
-							"flex flex-1 items-center justify-center gap-element rounded-md px-3 py-1.5 text-md whitespace-nowrap",
-							aiView ? "bg-background shadow-xs" : "text-muted-foreground",
-						)}
-					>
-						<BrainCircuit className="size-4" />
-						Faultline AI
-					</button>
-				</div>
-				<div className="flex flex-wrap items-center gap-element">
-					<span className="font-mono text-md text-muted-foreground">
-						Plant time {plantClock(t)}
-					</span>
-					<Button variant="outline" size="sm" onClick={toggle}>
-						{running ? <Pause /> : <Play />}
-						{running ? "Pause" : "Play"}
-					</Button>
-					<Button variant="outline" size="sm" onClick={reset}>
-						<RotateCcw />
-						Restart
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => jumpTo(Math.max(0, AI_WARNING_SECOND - 4))}
-					>
-						<FastForward />
-						Skip to drift
-					</Button>
-				</div>
+			<div className="grid grid-cols-2 gap-layout-sm lg:grid-cols-4">
+				<StatTile
+					label="Furnace State"
+					value={scadaTripped ? "TRIPPED" : "RUN"}
+					tone={scadaTripped ? "bad" : "ok"}
+					dot
+				/>
+				<StatTile
+					label="Plant Time"
+					value={plantClock(t)}
+					note={`Heat 214 · ${formatValue(TAGS[4], sample.power)} kW`}
+				/>
+				<StatTile
+					label={aiView ? "FaultLine Condition" : "SCADA Alarm Panel"}
+					value={
+						aiView
+							? RISK_LABEL[level]
+							: scadaTripped
+								? `${trips.length} ALARM`
+								: "NORMAL"
+					}
+					tone={aiView ? levelTone[level] : scadaTripped ? "bad" : "ok"}
+					dot
+					framed
+				/>
+				<StatTile
+					label={aiView ? "Top Suspect" : "Early Warning"}
+					value={aiView ? suspect : "None"}
+					note={aiView ? `Confidence ${confidence}` : "Fixed limits only"}
+					tone={aiView && level !== "normal" ? levelTone[level] : "plain"}
+					framed={aiView && level !== "normal"}
+				/>
 			</div>
 
-			<div className="grid gap-layout-sm lg:grid-cols-[1.6fr_1fr]">
-				<Card>
-					<CardHeader>
-						<CardTitle className="text-lg">Process mimic</CardTitle>
-						<CardDescription className="text-md">
-							Coil power and the closed cooling water loop that protects the
-							coil.
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<PlantDiagram
-							sample={sample}
-							level={level}
-							aiView={aiView}
-							legacyTripped={legacyTripped}
-						/>
-					</CardContent>
-				</Card>
-
-				{aiView ? (
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-element text-lg">
-								<BrainCircuit className="size-5 text-primary" />
-								Failure risk, next 2 hours
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="gap-layout-sm">
-							<div className="flex items-end justify-between gap-element">
-								<span
-									className={cn(
-										"text-5xl font-semibold tabular-nums",
-										levelText[level],
-									)}
-								>
-									{risk}%
-								</span>
-								<Badge
-									variant="outline"
-									className={cn("text-md", levelText[level])}
+			<div className="grid gap-layout-sm lg:grid-cols-[1.65fr_1fr]">
+				<Panel
+					title="Process Mimic · Coil Power and Cooling Loop"
+					icon={<Waypoints />}
+					action={
+						<ToggleButtonGroup
+							size="sm"
+							selectionMode="single"
+							disallowEmptySelection
+							selectedKeys={new Set([aiView ? "ai" : "scada"])}
+							onSelectionChange={(keys) => setAiView(keys.has("ai"))}
+							aria-label="Choose view"
+						>
+							<ToggleButton id="scada">
+								<Siren className="size-4" />
+								SCADA Only
+							</ToggleButton>
+							<ToggleButton id="ai">
+								<ToggleButtonGroup.Separator />
+								<Activity className="size-4" />
+								With FaultLine
+							</ToggleButton>
+						</ToggleButtonGroup>
+					}
+					bodyClassName="flex-1 justify-center rounded-b-3xl bg-surface-secondary"
+				>
+					<PlantDiagram
+						sample={sample}
+						level={level}
+						aiView={aiView}
+						scadaTripped={scadaTripped}
+					/>
+				</Panel>
+				<div key={aiView ? "ai" : "scada"} className="flex">
+					{aiView ? (
+						<Panel
+							title="Failure Risk, Next 2 Hours"
+							icon={<Gauge />}
+							className="w-full"
+							action={
+								<Chip
+									color={toneColor[levelTone[level]]}
+									variant="soft"
+									size="sm"
 								>
 									{RISK_LABEL[level]}
-								</Badge>
-							</div>
-							<div className="h-2 overflow-hidden rounded-full bg-muted">
-								<div
-									className={cn("h-full transition-all", levelBar[level])}
-									style={{ width: `${risk}%` }}
+								</Chip>
+							}
+						>
+							<Meter
+								value={risk}
+								color={toneColor[levelTone[level]]}
+								aria-label="Failure risk"
+							>
+								<Label className="text-sm text-muted">Risk Score</Label>
+								<Meter.Output
+									className={cn(
+										"font-mono text-4xl font-semibold tabular-nums",
+										levelText[level],
+									)}
 								/>
-							</div>
+								<Meter.Track>
+									<Meter.Fill />
+								</Meter.Track>
+							</Meter>
 							<Sparkline
 								values={riskHistory(t)}
 								min={0}
@@ -224,177 +287,273 @@ export function PlantView() {
 								label="Risk score over the last 30 seconds"
 							/>
 							{level === "normal" ? (
-								<p className="flex items-center gap-element text-md text-muted-foreground">
-									<CheckCircle2 className="size-4 text-emerald-500" />
-									All machines behave like their learned normal.
-								</p>
+								<Alert status="success">
+									<Alert.Indicator />
+									<Alert.Content>
+										<Alert.Title>All Machines Normal</Alert.Title>
+										<Alert.Description>
+											Every tag behaves like its learned normal.
+										</Alert.Description>
+									</Alert.Content>
+								</Alert>
 							) : (
-								<div className="flex flex-col gap-element rounded-lg border border-amber-500/40 bg-amber-500/10 p-element-sm px-3 py-2">
-									<p className="flex items-center gap-element font-medium">
-										<AlertTriangle className="size-4 text-amber-500" />
-										Likely: cooling pump P-201 bearing wear
-									</p>
-									<p className="text-md text-muted-foreground">
-										Flow falling while vibration rises. Coil overheating
-										expected if no action.
-									</p>
-									<Link
-										href="/alarms"
-										className="text-md font-medium text-primary underline-offset-4 hover:underline"
-									>
-										See fix steps in Bangla →
-									</Link>
-								</div>
+								<Alert status="warning">
+									<Alert.Indicator />
+									<Alert.Content>
+										<Alert.Title>
+											Likely: Cooling Pump P-201 Bearing Wear
+										</Alert.Title>
+										<Alert.Description>
+											Flow falling while vibration rises. Coil overheating
+											expected if no action.
+										</Alert.Description>
+										<Link
+											href="/alarms"
+											className="mt-1 text-md font-medium text-accent hover:underline"
+										>
+											See Fix Steps in Bangla
+										</Link>
+									</Alert.Content>
+								</Alert>
 							)}
 							<div className="flex flex-col gap-element">
-								<p className="text-md font-medium">What is driving the risk</p>
+								<p className="text-md font-semibold">
+									What Is Driving the Risk
+								</p>
 								{drivers.map((item) => (
-									<div key={item.key} className="flex flex-col gap-1">
-										<div className="flex justify-between text-md">
-											<span className="text-muted-foreground">
-												{item.tag?.id} {item.tag?.label}
-											</span>
-											<span className="tabular-nums">{item.share}%</span>
-										</div>
-										<div className="h-1.5 overflow-hidden rounded-full bg-muted">
-											<div
-												className="h-full bg-primary"
-												style={{ width: `${item.share}%` }}
-											/>
-										</div>
-									</div>
+									<Meter
+										key={item.key}
+										value={item.share}
+										size="sm"
+										aria-label={`${item.tag?.label} share`}
+									>
+										<Label className="truncate text-sm text-muted">
+											<span className="font-mono">{item.tag?.id}</span>{" "}
+											{item.tag?.label}
+										</Label>
+										<Meter.Output className="font-mono text-sm" />
+										<Meter.Track>
+											<Meter.Fill />
+										</Meter.Track>
+									</Meter>
 								))}
 							</div>
-						</CardContent>
-					</Card>
-				) : (
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-element text-lg">
-								<Siren className="size-5" />
-								Alarm panel
-							</CardTitle>
-							<CardDescription className="text-md">
-								Fixed high and low limits per tag, like most SCADA screens
-								today.
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							{legacyTripped ? (
+						</Panel>
+					) : (
+						<Panel
+							title="Alarm Panel · Fixed Limits"
+							icon={<BellRing />}
+							className="w-full"
+						>
+							{scadaTripped ? (
 								<div className="flex flex-col gap-element">
 									{trips.map((tag) => (
-										<div
-											key={tag.key}
-											className="flex items-center justify-between rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-md"
-										>
-											<span className="font-medium text-red-500">
-												{tag.id} LIMIT
-											</span>
-											<span>
-												{formatValue(tag, sample[tag.key])} {tag.unit}
-											</span>
-										</div>
+										<Alert key={tag.key} status="danger">
+											<Alert.Indicator />
+											<Alert.Content>
+												<Alert.Title className="font-mono">
+													{tag.id} LIMIT · {formatValue(tag, sample[tag.key])}{" "}
+													{tag.unit}
+												</Alert.Title>
+											</Alert.Content>
+										</Alert>
 									))}
-									<p className="text-md text-muted-foreground">
+									<p className="text-md text-muted">
 										The alarm trips only now, when the coil is already
 										overheating. The furnace has to stop mid-heat.
 									</p>
 								</div>
 							) : (
-								<div className="flex flex-col items-center gap-element rounded-lg border border-dashed px-3 py-8 text-center">
-									<CheckCircle2 className="size-8 text-emerald-500" />
-									<p className="text-lg font-medium">All tags normal</p>
-									<p className="text-md text-muted-foreground">
-										Every value is inside its fixed limit.
-									</p>
-								</div>
+								<Alert status="success">
+									<Alert.Indicator />
+									<Alert.Content>
+										<Alert.Title>All Tags Normal</Alert.Title>
+										<Alert.Description>
+											Every value is inside its fixed limit.
+										</Alert.Description>
+									</Alert.Content>
+								</Alert>
 							)}
-						</CardContent>
-					</Card>
-				)}
+						</Panel>
+					)}
+				</div>
 			</div>
 
-			<div className="grid gap-layout-sm sm:grid-cols-2 lg:grid-cols-3">
-				{TAGS.map((tag) => {
-					const value = sample[tag.key];
-					const tripped = trips.some((item) => item.key === tag.key);
-					const limit = tag.legacyHigh ?? tag.legacyLow;
-					return (
-						<Card key={tag.key} size="sm">
-							<CardHeader>
-								<CardDescription className="font-mono text-md">
-									{tag.id}
-								</CardDescription>
-								<CardTitle className="text-md">{tag.label}</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<p
-									className={cn(
-										"text-2xl font-semibold tabular-nums",
-										tripped && "text-red-500",
-									)}
+			<div className="grid gap-layout-sm lg:grid-cols-[1.65fr_1fr]">
+				<div className="grid gap-layout-sm sm:grid-cols-2 xl:grid-cols-3">
+					{TAGS.map((tag) => {
+						const value = sample[tag.key];
+						const tripped = trips.some((item) => item.key === tag.key);
+						const limit = tag.alarmHigh ?? tag.alarmLow;
+						return (
+							<Card
+								key={tag.key}
+								className={cn(
+									"min-w-0 gap-1 px-5 py-4",
+									tripped && "bg-danger-soft ring-1 ring-danger/60",
+								)}
+							>
+								<Card.Header className="gap-0">
+									<span className="font-mono text-xs text-muted">{tag.id}</span>
+									<Card.Title className="truncate text-md">
+										{tag.label}
+									</Card.Title>
+								</Card.Header>
+								<Card.Content className="gap-1">
+									<p
+										className={cn(
+											"font-mono text-2xl font-semibold tabular-nums",
+											tripped && "text-danger",
+										)}
+									>
+										{formatValue(tag, value)}
+										<span className="ml-1 font-sans text-md font-normal text-muted">
+											{tag.unit}
+										</span>
+									</p>
+									<Sparkline
+										values={history(t, tag.key)}
+										min={tag.min}
+										max={tag.max}
+										threshold={limit}
+										label={`${tag.label} trend`}
+									/>
+									<p className="text-sm text-muted">
+										Alarm limit {tag.alarmHigh !== undefined ? ">" : "<"}{" "}
+										{limit} {tag.unit}
+									</p>
+								</Card.Content>
+							</Card>
+						);
+					})}
+				</div>
+
+				<div className="flex flex-col gap-layout-sm">
+					<Panel
+						title="Event Log"
+						icon={<ScrollText />}
+						action={
+							<Chip size="sm" variant="soft">
+								{aiView ? "SCADA + FaultLine" : "SCADA only"}
+							</Chip>
+						}
+						bodyClassName="gap-0 p-0"
+					>
+						<ol className="flex max-h-72 flex-col overflow-y-auto">
+							{events.map((event) => (
+								<li
+									key={`${event.at}-${event.text}`}
+									className="flex items-start gap-element border-b border-separator px-5 py-2.5 text-md last:border-b-0"
 								>
-									{formatValue(tag, value)}
-									<span className="ml-1 text-md font-normal text-muted-foreground">
-										{tag.unit}
+									<span className="mt-0.5 font-mono text-sm text-muted tabular-nums">
+										{plantClock(event.at)}
 									</span>
-								</p>
-								<Sparkline
-									values={history(t, tag.key)}
-									min={tag.min}
-									max={tag.max}
-									threshold={limit}
-									label={`${tag.label} trend`}
-								/>
-								<p className="text-md text-muted-foreground">
-									Legacy limit: {tag.legacyHigh !== undefined ? ">" : "<"}{" "}
-									{limit} {tag.unit}
-								</p>
-							</CardContent>
-						</Card>
-					);
-				})}
+									<span className="mt-2">
+										<ToneDot tone={event.tone} />
+									</span>
+									<span className="min-w-0">
+										{event.text}
+										{event.source === "ai" && (
+											<Chip
+												size="sm"
+												color="accent"
+												variant="soft"
+												className="ml-1.5"
+											>
+												AI
+											</Chip>
+										)}
+									</span>
+								</li>
+							))}
+						</ol>
+					</Panel>
+
+					<Panel title="Early Warning in This Scenario" icon={<Timer />}>
+						<div className="relative h-8 overflow-hidden rounded-full bg-default">
+							<div
+								className="absolute inset-y-0 left-0 bg-accent/20"
+								style={{ width: `${(t / CYCLE_SECONDS) * 100}%` }}
+							/>
+							<div
+								className="absolute inset-y-0 w-0.5 bg-warning"
+								style={{
+									left: `${(AI_WARNING_SECOND / CYCLE_SECONDS) * 100}%`,
+								}}
+							/>
+							<div
+								className="absolute inset-y-0 w-0.5 bg-danger"
+								style={{
+									left: `${(SCADA_TRIP_SECOND / CYCLE_SECONDS) * 100}%`,
+								}}
+							/>
+						</div>
+						<div className="flex flex-col gap-1 text-md text-muted">
+							<span className="flex items-center gap-element">
+								<ToneDot tone="warn" />
+								FaultLine warning at {plantClock(AI_WARNING_SECOND)}
+							</span>
+							<span className="flex items-center gap-element">
+								<ToneDot tone="bad" />
+								SCADA alarm at {plantClock(SCADA_TRIP_SECOND)}
+							</span>
+							<span className="font-semibold text-foreground">
+								{plantLeadMinutes()} minutes earlier with FaultLine
+							</span>
+						</div>
+					</Panel>
+				</div>
 			</div>
 
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-lg">
-						Early warning in this scenario
-					</CardTitle>
-					<CardDescription className="text-md">
-						Faultline warns about {plantLeadMinutes()} minutes of plant time
-						before the first fixed-limit alarm.
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<div className="relative h-10 rounded-lg bg-muted">
-						<div
-							className="absolute inset-y-0 left-0 rounded-lg bg-primary/25"
-							style={{ width: `${(t / CYCLE_SECONDS) * 100}%` }}
-						/>
-						<div
-							className="absolute inset-y-0 w-0.5 bg-amber-500"
-							style={{ left: `${(AI_WARNING_SECOND / CYCLE_SECONDS) * 100}%` }}
-						/>
-						<div
-							className="absolute inset-y-0 w-0.5 bg-red-500"
-							style={{
-								left: `${(LEGACY_TRIP_SECOND / CYCLE_SECONDS) * 100}%`,
-							}}
-						/>
+			<div className="sticky bottom-3 z-30 rounded-2xl bg-chrome text-chrome-foreground shadow-lg">
+				<div className="flex flex-wrap items-center justify-between gap-element px-4 py-2.5">
+					<div className="flex flex-wrap items-center gap-element">
+						<Button
+							size="sm"
+							variant={running ? "danger" : "primary"}
+							onPress={toggle}
+							className="min-w-24"
+						>
+							{running ? (
+								<Pause className="size-4" />
+							) : (
+								<Play className="size-4" />
+							)}
+							{running ? "Pause" : "Run"}
+						</Button>
+						<Button size="sm" variant="secondary" onPress={reset}>
+							<RotateCcw className="size-4" />
+							Restart
+						</Button>
+						<Button
+							size="sm"
+							variant="secondary"
+							onPress={() => jumpTo(Math.max(0, AI_WARNING_SECOND - 4))}
+						>
+							<FastForward className="size-4" />
+							Skip to Drift
+						</Button>
 					</div>
-					<div className="flex flex-wrap gap-layout-sm text-md text-muted-foreground">
-						<span className="flex items-center gap-element">
-							<span className="size-2.5 rounded-full bg-amber-500" />
-							Faultline warning at {plantClock(AI_WARNING_SECOND)}
+					<div className="flex flex-wrap items-center gap-x-layout gap-y-1 font-mono text-sm">
+						<span>
+							<span className="text-chrome-muted">Status </span>
+							<span className={running ? "text-emerald-300" : "text-amber-300"}>
+								{running ? "Running" : "Paused"}
+							</span>
 						</span>
-						<span className="flex items-center gap-element">
-							<span className="size-2.5 rounded-full bg-red-500" />
-							Legacy alarm at {plantClock(LEGACY_TRIP_SECOND)}
+						<span>
+							<span className="text-chrome-muted">Speed </span>1 s ={" "}
+							{PLANT_MINUTES_PER_SECOND} min
+						</span>
+						<span>
+							<span className="text-chrome-muted">Plant time </span>
+							<span className="text-amber-300 tabular-nums">
+								{plantClock(t)}
+							</span>
 						</span>
 					</div>
-				</CardContent>
-			</Card>
+				</div>
+			</div>
 		</main>
 	);
 }

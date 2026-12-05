@@ -12,7 +12,7 @@ This repository is an Aethermind 2026 entry.
 ## Stack
 
 - Next.js 16 App Router with `output: "export"`, React 19, TypeScript
-- shadcn/ui on Base UI, Tailwind CSS 4
+- HeroUI v3 (`@heroui/react`, `@heroui/styles`), Motion, Tailwind CSS 4
 - Biome, Vitest
 - **Bun only.** Do not use npm, pnpm, yarn or npx.
 
@@ -20,7 +20,7 @@ This repository is an Aethermind 2026 entry.
 
 ```
 app/                  Routes: /, /plant, /alarms, /copilot, /impact
-components/           Page components, shared UI and shadcn primitives in components/ui/
+components/           Page components, HMI building blocks (hmi.tsx), logo and animated SVG scenes
 hooks/                Client hooks (demo clock)
 lib/                  Scripted demo data and utilities
 tests/                Unit tests
@@ -30,7 +30,6 @@ tests/                Unit tests
 
 - `bun install`, `bun run dev`, `bun run build`, `bun run start`
 - `bun run typecheck`, `bun run check`, `bun run test`
-- `bunx shadcn@latest add <component>`
 
 Run `bun run typecheck`, `bun run check`, `bun run test` and `bun run build` before reporting work as done.
 
@@ -42,7 +41,10 @@ Run `bun run typecheck`, `bun run check`, `bun run test` and `bun run build` bef
 - No purple gradients. Off-white and dark gray surfaces.
 - Mobile-first: every page must work at 360px.
 - Bangla text uses the `font-bengali` utility.
-- Base UI uses the `render` prop instead of `asChild`. A `Button` rendered as a link needs `nativeButton={false}`.
+- Use HeroUI compound components (`Card.Header`, `Meter.Fill`, `Slider.Thumb`). Read `node_modules/@heroui/react/docs/components/<name>.md` before using one.
+- HeroUI buttons take `onPress`, not `onClick`. Style a `Link` as a button with `buttonVariants()`.
+- Graphics are code: SVG plus Motion. Animate SVG with transforms (`x`, `y`, `scale`, `rotate`), not `cx`, `cy` or `height`, so Safari animates them too.
+- Respect `prefers-reduced-motion` with `useReducedMotion`.
 
 ## Next.js 16
 

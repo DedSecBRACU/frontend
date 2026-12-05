@@ -1,7 +1,7 @@
 import { PlantView } from "@/components/plant/plant-view";
 
 export const metadata = {
-	title: "Live plant",
+	title: "Live Plant",
 };
 
 export default function Page() {
