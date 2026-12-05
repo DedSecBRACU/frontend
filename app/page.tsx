@@ -185,6 +185,20 @@ export default function Page() {
 						where a coil cooling failure can stop a furnace mid-heat. Next: RMG
 						dyeing and finishing, cold storage, pharma and bottling lines.
 					</p>
+					<ul className="flex flex-col gap-1 text-md text-muted-foreground">
+						<li>
+							· Nearly 200 steel mills, 40 of them large (The Financial Express,
+							Sep 2025)
+						</li>
+						<li>
+							· About 95% of hot-rolling steel plants melt with induction
+							furnaces (The Financial Express, Dec 2025)
+						</li>
+						<li>
+							· Industrial power rose to ৳11.56 off-peak and ৳16.06 peak per kWh
+							in June 2026 (IEEFA)
+						</li>
+					</ul>
 				</div>
 				<div className="flex flex-col gap-element">
 					<p className="text-md font-medium text-primary">UN SDG</p>

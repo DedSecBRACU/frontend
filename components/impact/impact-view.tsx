@@ -81,7 +81,7 @@ export function ImpactView() {
 	const [prevented, setPrevented] = useState(50);
 	const [monthlyKwh, setMonthlyKwh] = useState(400000);
 	const [savingPct, setSavingPct] = useState(1.5);
-	const [tariff, setTariff] = useState(12);
+	const [tariff, setTariff] = useState(11.5);
 
 	const subscription = lines <= 1 ? 15000 : lines <= 3 ? 25000 : 35000;
 	const onboarding = lines * 32500;
@@ -168,7 +168,7 @@ export function ImpactView() {
 							onChange={setSavingPct}
 						/>
 						<Slider
-							label="Industrial tariff per kWh"
+							label="Industrial tariff per kWh (BERC June 2026 off-peak ≈ ৳11.56)"
 							value={tariff}
 							min={8}
 							max={16}
