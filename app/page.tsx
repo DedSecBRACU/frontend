@@ -101,7 +101,7 @@ export default function Page() {
 
 	return (
 		<main className="flex flex-col">
-			<section className="flex min-h-[calc(100svh-6rem)] flex-col items-center justify-center gap-layout border-b border-border bg-surface-secondary px-layout-sm py-12 text-center sm:px-layout">
+			<section className="flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-layout border-b border-border bg-surface-secondary px-layout-sm py-12 text-center sm:px-layout">
 				<div className="flex max-w-4xl flex-col items-center gap-layout-sm">
 					<h1 className="text-4xl tracking-tight text-balance sm:text-6xl">
 						Know a Furnace or Motor Is Failing Before the Alarm Trips

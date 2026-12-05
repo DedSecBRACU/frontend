@@ -1,9 +1,7 @@
 "use client";
 
-import { Chip } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { FaultLineMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
@@ -15,89 +13,44 @@ const links = [
 	{ href: "/impact", label: "Impact & ROI" },
 ];
 
-function useClock() {
-	const [now, setNow] = useState<Date | null>(null);
-
-	useEffect(() => {
-		setNow(new Date());
-		const id = window.setInterval(() => setNow(new Date()), 1000);
-		return () => window.clearInterval(id);
-	}, []);
-
-	return now;
-}
-
-function StatusChip({ label, value }: { label: string; value: string }) {
-	return (
-		<Chip
-			size="sm"
-			variant="tertiary"
-			className="gap-1.5 border border-chrome-border bg-transparent font-mono text-xs"
-		>
-			<span className="text-chrome-muted">{label}</span>
-			<span className="size-1.5 rounded-full bg-success" />
-			<span className="font-semibold text-chrome-foreground">{value}</span>
-		</Chip>
-	);
-}
-
 export function SiteHeader() {
 	const pathname = usePathname();
-	const now = useClock();
-	const time = now
-		? now.toLocaleTimeString("en-GB", {
-				hour: "2-digit",
-				minute: "2-digit",
-				second: "2-digit",
-				timeZone: "Asia/Dhaka",
-			})
-		: "--:--:--";
 
 	return (
 		<header className="on-chrome sticky top-0 z-40 border-b border-chrome-border bg-chrome text-chrome-foreground">
-			<div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-layout gap-y-element px-layout-sm pt-3 sm:px-layout">
-				<Link href="/" className="flex items-center gap-element">
-					<FaultLineMark className="size-9" animated />
+			<div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-layout-sm px-layout-sm sm:px-layout">
+				<Link href="/" className="flex shrink-0 items-center gap-element">
+					<FaultLineMark className="size-8" animated />
 					<span className="font-heading text-xl font-semibold tracking-tight">
 						FaultLine
 					</span>
-					<span className="hidden text-md text-chrome-muted sm:inline">
+					<span className="hidden text-md text-chrome-muted xl:inline">
 						Industry Telemetry Copilot
 					</span>
 				</Link>
-				<div className="flex flex-wrap items-center gap-element">
-					<span className="hidden font-mono text-xs text-chrome-muted md:inline">
-						MELT-SHOP-02
-					</span>
-					<StatusChip label="STATE" value="RUN" />
-					<StatusChip label="LINK" value="ONLINE" />
-					<span className="hidden font-mono text-xs text-chrome-foreground tabular-nums sm:inline">
-						{time} BST
-					</span>
-				</div>
+				<nav className="ml-auto flex h-full min-w-0 overflow-x-auto">
+					{links.map((link) => {
+						const active =
+							link.href === "/"
+								? pathname === "/"
+								: pathname.startsWith(link.href);
+						return (
+							<Link
+								key={link.href}
+								href={link.href}
+								className={cn(
+									"flex h-full shrink-0 items-center border-b-2 px-3 text-md transition-colors",
+									active
+										? "border-chrome-foreground font-medium text-chrome-foreground"
+										: "border-transparent text-chrome-muted hover:text-chrome-foreground",
+								)}
+							>
+								{link.label}
+							</Link>
+						);
+					})}
+				</nav>
 			</div>
-			<nav className="mx-auto flex w-full max-w-7xl gap-1 overflow-x-auto px-layout-sm sm:px-layout">
-				{links.map((link) => {
-					const active =
-						link.href === "/"
-							? pathname === "/"
-							: pathname.startsWith(link.href);
-					return (
-						<Link
-							key={link.href}
-							href={link.href}
-							className={cn(
-								"shrink-0 border-b-2 px-3 pt-3 pb-2 text-md transition-colors",
-								active
-									? "border-chrome-foreground font-medium text-chrome-foreground"
-									: "border-transparent text-chrome-muted hover:text-chrome-foreground",
-							)}
-						>
-							{link.label}
-						</Link>
-					);
-				})}
-			</nav>
 		</header>
 	);
 }
