@@ -237,3 +237,26 @@
 		animation: none;
 	}
 }
+
+.slider[data-orientation="horizontal"] .slider__track {
+	height: 0.375rem;
+	border-radius: 9999px;
+}
+
+.slider[data-orientation="horizontal"] .slider__fill {
+	border-radius: 0;
+}
+
+.slider[data-orientation="horizontal"] .slider__thumb {
+	width: 1.25rem;
+	background-color: transparent;
+}
+
+.slider[data-orientation="horizontal"] .slider__thumb::after {
+	width: 1.125rem;
+	height: 1.125rem;
+	border-radius: 9999px;
+	border: 2px solid var(--accent);
+	background-color: var(--background);
+	box-shadow: none;
+}

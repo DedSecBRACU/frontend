@@ -127,7 +127,6 @@ export function AlarmTriage() {
 				{!grouped ? (
 					<div key="idle">
 						<Card className="h-full items-center justify-center gap-layout-sm px-6 py-10 text-center">
-							<AlarmFunnelScene className="w-full max-w-64" />
 							<Card.Header className="items-center">
 								<Card.Title className="text-xl">
 									Let FaultLine Find the Root Cause

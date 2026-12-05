@@ -10,7 +10,12 @@ import {
 	Table,
 	TextField,
 } from "@heroui/react";
-import { Database, FileText, SendHorizontal, Sparkles } from "lucide-react";
+import {
+	Database,
+	FileText,
+	MessageSquare,
+	SendHorizontal,
+} from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { FaultLineMark } from "@/components/logo";
 import { PageIntro } from "@/components/page-intro";
@@ -147,7 +152,7 @@ export function CopilotChat() {
 							)}
 							onPress={() => ask(item.question, item.bengali)}
 						>
-							<Sparkles className="size-4 text-accent" />
+							<MessageSquare className="size-4 text-muted" />
 							{item.question}
 						</Button>
 					</div>
@@ -157,8 +162,7 @@ export function CopilotChat() {
 			<Card className="gap-layout-sm p-5">
 				<Card.Content className="gap-layout-sm">
 					{messages.length === 0 ? (
-						<div className="flex flex-col items-center gap-element rounded-2xl bg-surface-secondary px-3 py-8 text-center">
-							<CopilotScene className="w-full max-w-56" />
+						<div className="flex flex-col items-center gap-element rounded-panel bg-surface-secondary px-3 py-10 text-center">
 							<p className="text-lg font-semibold">Ask Your First Question</p>
 							<p className="text-md text-muted">
 								Pick a question above or type your own.
@@ -173,7 +177,7 @@ export function CopilotChat() {
 								>
 									<p
 										className={cn(
-											"max-w-[85%] rounded-2xl rounded-tr-sm bg-accent px-4 py-2 text-md text-accent-foreground",
+											"max-w-[85%] rounded-panel rounded-tr-sm bg-accent px-4 py-2 text-md text-accent-foreground",
 											message.bengali && "font-bengali",
 										)}
 									>
@@ -189,12 +193,12 @@ export function CopilotChat() {
 									className="flex items-start gap-element"
 								>
 									<FaultLineMark className="size-8" />
-									<div className="flex max-w-[90%] flex-col gap-element rounded-2xl rounded-tl-sm bg-surface-secondary px-4 py-3 text-md leading-7">
+									<div className="flex max-w-[90%] flex-col gap-element rounded-panel rounded-tl-sm bg-surface-secondary px-4 py-3 text-md leading-7">
 										<p className={cn(message.answer.bengali && "font-bengali")}>
 											{message.answer.text}
 										</p>
 										{message.answer.chart && (
-											<div className="rounded-xl bg-surface p-3">
+											<div className="rounded-control bg-surface p-3">
 												<p className="text-sm text-muted">
 													{message.answer.chart.label}
 												</p>

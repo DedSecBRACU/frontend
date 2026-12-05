@@ -168,6 +168,7 @@ export function FactoryScene({ className }: SceneProps) {
 					animate={on ? { rotate: 360 } : undefined}
 					transition={loop(1.2)}
 				>
+					<circle cx={214 + i * 38} cy={282} r={9.5} fill="transparent" />
 					<circle
 						cx={214 + i * 38}
 						cy={282}
@@ -377,6 +378,7 @@ export function CoolingLoopScene({ className }: SceneProps) {
 				animate={on ? { rotate: 360 } : undefined}
 				transition={loop(1)}
 			>
+				<circle cx="200" cy="85" r="18" fill="transparent" />
 				{[0, 60, 120, 180, 240, 300].map((deg) => (
 					<rect
 						key={`v-${deg}`}
@@ -391,7 +393,7 @@ export function CoolingLoopScene({ className }: SceneProps) {
 				))}
 			</motion.g>
 			<circle cx="200" cy="85" r="4" className="fill-chrome" />
-			<text x="186" y="124" className="fill-foreground font-mono" fontSize="10">
+			<text x="209" y="114" className="fill-foreground font-mono" fontSize="9">
 				P-201
 			</text>
 		</svg>
@@ -669,10 +671,11 @@ export function EnergyScene({ className }: SceneProps) {
 			<rect x="0" y="150" width="260" height="2" className="fill-border" />
 			<rect x="56" y="62" width="6" height="88" className="fill-muted/60" />
 			<motion.g
-				style={{ transformOrigin: "59px 60px" }}
+				style={spin}
 				animate={on ? { rotate: 360 } : undefined}
-				transition={loop(3)}
+				transition={loop(4)}
 			>
+				<circle cx="59" cy="60" r="47" fill="transparent" />
 				{[0, 120, 240].map((deg) => (
 					<path
 						key={`blade-${deg}`}

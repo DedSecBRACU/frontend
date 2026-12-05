@@ -505,7 +505,7 @@ export function PlantView() {
 				</div>
 			</div>
 
-			<div className="sticky bottom-3 z-30 rounded-2xl bg-chrome text-chrome-foreground shadow-lg">
+			<div className="sticky bottom-3 z-30 rounded-panel border border-chrome-border bg-chrome text-chrome-foreground">
 				<div className="flex flex-wrap items-center justify-between gap-element px-4 py-2.5">
 					<div className="flex flex-wrap items-center gap-element">
 						<Button
@@ -521,9 +521,14 @@ export function PlantView() {
 							)}
 							{running ? "Pause" : "Run"}
 						</Button>
-						<Button size="sm" variant="secondary" onPress={reset}>
+						<Button
+							size="sm"
+							variant="secondary"
+							onPress={reset}
+							aria-label="Restart"
+						>
 							<RotateCcw className="size-4" />
-							Restart
+							<span className="hidden sm:inline">Restart</span>
 						</Button>
 						<Button
 							size="sm"
@@ -535,7 +540,7 @@ export function PlantView() {
 						</Button>
 					</div>
 					<div className="flex flex-wrap items-center gap-x-layout gap-y-1 font-mono text-sm">
-						<span>
+						<span className="hidden sm:inline">
 							<span className="text-chrome-muted">Status </span>
 							<span
 								className={running ? "text-chrome-foreground" : "text-warning"}
@@ -543,7 +548,7 @@ export function PlantView() {
 								{running ? "Running" : "Paused"}
 							</span>
 						</span>
-						<span>
+						<span className="hidden sm:inline">
 							<span className="text-chrome-muted">Speed </span>1 s ={" "}
 							{PLANT_MINUTES_PER_SECOND} min
 						</span>

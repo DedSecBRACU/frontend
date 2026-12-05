@@ -265,9 +265,6 @@ export function ImpactView() {
 					<div className="grid gap-layout-sm sm:grid-cols-2">
 						<Card className="gap-element px-5 py-4">
 							<Card.Header className="flex-row items-center gap-element">
-								<span className="flex size-9 items-center justify-center rounded-xl bg-success-soft text-success">
-									<Wallet className="size-5" />
-								</span>
 								<Card.Title>Downtime Avoided</Card.Title>
 							</Card.Header>
 							<Card.Content className="gap-0">
@@ -279,9 +276,6 @@ export function ImpactView() {
 						</Card>
 						<Card className="gap-element px-5 py-4">
 							<Card.Header className="flex-row items-center gap-element">
-								<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-									<Leaf className="size-5" />
-								</span>
 								<Card.Title>Energy Saved</Card.Title>
 							</Card.Header>
 							<Card.Content className="gap-0">
