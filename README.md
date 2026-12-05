@@ -77,7 +77,7 @@ Next.js, React, TypeScript, Tailwind CSS, HeroUI v3 (`@heroui/react`, `@heroui/s
 The FaultLine logo, favicon and every animated scene are hand-written SVG and Motion code in this repository (`components/logo.tsx`, `components/scenes.tsx`, `components/plant/plant-diagram.tsx`). The team avatar is the DedSecBRACU GitHub organization image.
 
 **Fonts**
-Inter, Geist Mono and Noto Sans Bengali via Google Fonts.
+Inter, Inter Tight, Geist Mono and Noto Sans Bengali via Google Fonts.
 
 **Outside APIs**
 None in Round 1.

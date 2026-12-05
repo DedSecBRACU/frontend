@@ -38,7 +38,8 @@ Run `bun run typecheck`, `bun run check`, `bun run test` and `bun run build` bef
 - Read `app/globals.css` before any UI change. It is the source of truth for color, radius and spacing tokens.
 - Use semantic spacing utilities: `gap-layout`, `px-layout-sm`, `gap-element`.
 - Use `text-md` or larger for body copy.
-- No purple gradients. Off-white and dark gray surfaces.
+- Control Room palette, following ISA-101 HMI practice: white or night `#16191c` grounds, steel `#d5dbe0` panels and borders, black ink. Colour only for real status: alarm red `#e8251a`, warning amber `#c98a1a`, OK green `#2e7d4f`. No blue accents, gradients or soft shadows.
+- Headings use Inter Tight, body text Inter.
 - Mobile-first: every page must work at 360px.
 - Bangla text uses the `font-bengali` utility.
 - Use HeroUI compound components (`Card.Header`, `Meter.Fill`, `Slider.Thumb`). Read `node_modules/@heroui/react/docs/components/<name>.md` before using one.

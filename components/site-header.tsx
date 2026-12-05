@@ -35,11 +35,8 @@ function StatusChip({ label, value }: { label: string; value: string }) {
 			className="gap-1.5 border border-chrome-border bg-transparent font-mono text-xs"
 		>
 			<span className="text-chrome-muted">{label}</span>
-			<span className="relative flex size-1.5">
-				<span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-				<span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
-			</span>
-			<span className="font-semibold text-emerald-300">{value}</span>
+			<span className="size-1.5 rounded-full bg-success" />
+			<span className="font-semibold text-chrome-foreground">{value}</span>
 		</Chip>
 	);
 }
@@ -57,11 +54,13 @@ export function SiteHeader() {
 		: "--:--:--";
 
 	return (
-		<header className="sticky top-0 z-40 bg-chrome text-chrome-foreground shadow-sm">
+		<header className="on-chrome sticky top-0 z-40 border-b border-chrome-border bg-chrome text-chrome-foreground">
 			<div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-layout gap-y-element px-layout-sm pt-3 sm:px-layout">
 				<Link href="/" className="flex items-center gap-element">
 					<FaultLineMark className="size-9" animated />
-					<span className="text-xl font-bold tracking-tight">FaultLine</span>
+					<span className="font-heading text-xl font-semibold tracking-tight">
+						FaultLine
+					</span>
 					<span className="hidden text-md text-chrome-muted sm:inline">
 						Industry Telemetry Copilot
 					</span>
@@ -90,7 +89,7 @@ export function SiteHeader() {
 							className={cn(
 								"shrink-0 border-b-2 px-3 pt-3 pb-2 text-md transition-colors",
 								active
-									? "border-amber-400 font-medium text-chrome-foreground"
+									? "border-chrome-foreground font-medium text-chrome-foreground"
 									: "border-transparent text-chrome-muted hover:text-chrome-foreground",
 							)}
 						>

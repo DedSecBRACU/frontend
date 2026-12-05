@@ -67,9 +67,9 @@ export function LinesOverview() {
 					<div key={line.id}>
 						<Card
 							className={cn(
-								"h-full gap-element px-5 py-4 transition-transform duration-200 hover:-translate-y-0.5",
-								level === "degrading" && "ring-1 ring-warning/70",
-								level === "fault" && "ring-1 ring-danger/60",
+								"h-full gap-element px-5 py-4",
+								level === "degrading" && "border-warning",
+								level === "fault" && "border-danger",
 							)}
 						>
 							<Card.Header className="flex-row items-start justify-between gap-element">

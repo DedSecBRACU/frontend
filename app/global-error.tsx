@@ -11,8 +11,8 @@ export default function GlobalError({
 			<body
 				style={{
 					alignItems: "center",
-					background: "#f7f8f8",
-					color: "#1f2933",
+					background: "#ffffff",
+					color: "#0b0d0f",
 					display: "flex",
 					fontFamily: "system-ui, sans-serif",
 					justifyContent: "center",
@@ -25,23 +25,23 @@ export default function GlobalError({
 					<h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>
 						Something Went Wrong
 					</h1>
-					<p style={{ color: "#52606d", margin: "0 0 1.5rem" }}>
+					<p style={{ color: "#59636c", margin: "0 0 1.5rem" }}>
 						The application could not be loaded. Try again.
 					</p>
 					<button
 						type="button"
 						onClick={reset}
 						style={{
-							background: "#0f766e",
+							background: "#16191c",
 							border: 0,
-							borderRadius: "0.5rem",
+							borderRadius: "6px",
 							color: "#ffffff",
 							cursor: "pointer",
 							font: "inherit",
 							padding: "0.5rem 1rem",
 						}}
 					>
-						Try again
+						Try Again
 					</button>
 				</main>
 			</body>

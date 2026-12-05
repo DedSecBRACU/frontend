@@ -101,7 +101,7 @@ export function ImpactView() {
 	return (
 		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="Impact and ROI Calculator"
+				context="Impact and ROI Calculator"
 				title="What a Plant Gains, in Taka and in kWh"
 				scene={<SavingsScene />}
 			>

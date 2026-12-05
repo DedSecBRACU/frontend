@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Noto_Sans_Bengali } from "next/font/google";
+import {
+	Geist_Mono,
+	Inter,
+	Inter_Tight,
+	Noto_Sans_Bengali,
+} from "next/font/google";
 
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
@@ -7,6 +12,12 @@ import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+const interTight = Inter_Tight({
+	subsets: ["latin"],
+	weight: ["500", "600"],
+	variable: "--font-inter-tight",
+});
 
 const fontMono = Geist_Mono({
 	subsets: ["latin"],
@@ -44,11 +55,11 @@ export default function RootLayout({
 	return (
 		<html
 			lang="en"
-			data-theme="light"
 			className={cn(
-				"light antialiased",
+				"antialiased",
 				fontMono.variable,
 				inter.variable,
+				interTight.variable,
 				fontBengali.variable,
 				"font-sans",
 			)}

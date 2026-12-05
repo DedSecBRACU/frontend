@@ -12,7 +12,7 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { Panel, StatTile } from "@/components/hmi";
+import { Panel, ReadoutBoard } from "@/components/hmi";
 import { LinesOverview } from "@/components/overview/lines-overview";
 import {
 	AlertMini,
@@ -115,14 +115,14 @@ export default function Page() {
 
 	return (
 		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout px-layout-sm py-layout sm:px-layout">
-			<Card className="grid items-center gap-layout overflow-hidden px-6 py-7 sm:px-10 sm:py-10 lg:grid-cols-[1.25fr_1fr]">
-				<div className="flex flex-col gap-layout-sm">
-					<p className="font-mono text-sm text-muted">
-						AI Sidecar for the SCADA Your Factory Already Runs
-					</p>
-					<h1 className="max-w-4xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+			<Card className="grid gap-0 overflow-hidden p-0 lg:grid-cols-[1.25fr_1fr]">
+				<div className="flex flex-col gap-layout-sm px-6 py-7 sm:px-10 sm:py-10">
+					<h1 className="max-w-4xl text-3xl tracking-tight text-balance sm:text-5xl">
 						Know a Furnace or Motor Is Failing Before the Alarm Trips
 					</h1>
+					<p className="font-heading text-lg font-medium sm:text-xl">
+						AI Sidecar for the SCADA Your Factory Already Runs
+					</p>
 					<p className="max-w-3xl text-md leading-7 text-muted sm:text-lg sm:leading-8">
 						Bangladeshi melt shops, textile mills and factories run PLCs that
 						only alarm after a fixed limit is crossed, when the coil is already
@@ -143,17 +143,25 @@ export default function Page() {
 						</Link>
 					</div>
 				</div>
-				<FactoryScene className="mx-auto w-full max-w-xl" />
+				<div className="flex items-center border-t border-border bg-surface-secondary px-6 py-6 lg:border-t-0 lg:border-l">
+					<FactoryScene className="mx-auto w-full max-w-xl" />
+				</div>
 			</Card>
 
 			<div className="flex flex-col gap-layout-sm">
 				<h2 className="text-xl font-semibold">Plant Status</h2>
-				<div className="grid grid-cols-2 gap-layout-sm lg:grid-cols-4">
-					<StatTile label="Plant" value="MELT-SHOP-02" />
-					<StatTile label="State" value="RUN" tone="ok" dot />
-					<StatTile label="Lines Monitored" value="3 / 3" />
-					<StatTile label="Early Warning" value={`${lead} min`} tone="info" />
-				</div>
+				<ReadoutBoard
+					primary={{
+						label: "Early Warning",
+						value: `${lead} min`,
+						tone: "info",
+					}}
+					strips={[
+						{ label: "Plant", value: "MELT-SHOP-02" },
+						{ label: "State", value: "RUN", tone: "ok", dot: true },
+						{ label: "Lines Monitored", value: "3 / 3" },
+					]}
+				/>
 			</div>
 
 			<div className="flex flex-col gap-layout-sm">
@@ -166,11 +174,11 @@ export default function Page() {
 					<ol className="grid gap-layout md:grid-cols-3">
 						{steps.map((step, index) => (
 							<li key={step.title} className="flex flex-col gap-element">
-								<div className="rounded-2xl border border-separator bg-surface-secondary p-3">
+								<div className="rounded-control border border-border bg-surface-secondary p-3">
 									<step.scene />
 								</div>
 								<div className="flex items-center gap-element">
-									<span className="flex size-7 items-center justify-center rounded-lg bg-chrome font-mono text-sm font-semibold text-chrome-foreground">
+									<span className="flex size-7 items-center justify-center rounded-control bg-chrome font-mono text-sm font-semibold text-chrome-foreground">
 										{index + 1}
 									</span>
 									<h3 className="text-lg font-semibold">{step.title}</h3>
@@ -188,9 +196,9 @@ export default function Page() {
 						{capabilities.map((item) => (
 							<div
 								key={item.title}
-								className="flex flex-col gap-element rounded-2xl border border-separator p-5 transition-shadow hover:shadow-md"
+								className="flex flex-col gap-element rounded-panel border border-border p-5"
 							>
-								<span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
+								<span className="flex size-10 items-center justify-center rounded-control bg-accent text-accent-foreground">
 									<item.icon className="size-5" />
 								</span>
 								<h3 className="text-lg font-semibold">{item.title}</h3>
@@ -201,7 +209,7 @@ export default function Page() {
 											key={tag}
 											size="sm"
 											variant="soft"
-											color="accent"
+											color="default"
 											className={tag === "বাংলা" ? "font-bengali" : undefined}
 										>
 											{tag}
@@ -225,7 +233,7 @@ export default function Page() {
 						{facts.map((fact) => (
 							<div
 								key={fact.value}
-								className="flex flex-col gap-1 rounded-md border bg-surface-secondary px-3 py-3"
+								className="flex flex-col gap-1 rounded-control border border-border bg-surface-secondary px-3 py-3"
 							>
 								<p className="font-mono text-2xl font-semibold">{fact.value}</p>
 								<p className="text-md">{fact.text}</p>
@@ -269,8 +277,9 @@ export default function Page() {
 							<div
 								key={plan.name}
 								className={cn(
-									"flex flex-col gap-element rounded-2xl border border-separator px-5 py-5 transition-shadow hover:shadow-md",
-									plan.name === "Plant" && "border-accent ring-1 ring-accent",
+									"flex flex-col gap-element rounded-panel border border-border px-5 py-5",
+									plan.name === "Plant" &&
+										"border-foreground ring-1 ring-foreground",
 								)}
 							>
 								<div>
@@ -294,7 +303,7 @@ export default function Page() {
 								<ul className="flex flex-col gap-1 text-md text-muted">
 									{plan.features.map((feature) => (
 										<li key={feature} className="flex items-center gap-element">
-											<Check className="size-4 shrink-0 text-success" />
+											<Check className="size-4 shrink-0 text-foreground" />
 											{feature}
 										</li>
 									))}

@@ -3,7 +3,7 @@
 
 @theme inline {
 	--font-sans: var(--font-inter);
-	--font-heading: var(--font-inter);
+	--font-heading: var(--font-inter-tight);
 	--font-mono: var(--font-geist-mono);
 
 	--text-md: 0.9375rem;
@@ -13,6 +13,15 @@
 	--color-chrome-foreground: var(--chrome-foreground);
 	--color-chrome-muted: var(--chrome-muted);
 	--color-chrome-border: var(--chrome-border);
+	--color-steel: var(--steel);
+	--color-night: var(--night);
+	--color-ink: var(--ink);
+	--color-alarm: var(--alarm);
+	--color-warning-ink: var(--warning-ink);
+	--color-success-ink: var(--success-ink);
+
+	--radius-panel: var(--panel-radius);
+	--radius-control: var(--control-radius);
 
 	--spacing-layout: 1.5rem;
 	--spacing-layout-sm: 1rem;
@@ -20,35 +29,118 @@
 	--spacing-element-sm: 0.25rem;
 }
 
-:root,
-.light,
-[data-theme="light"] {
-	--radius: 0.5rem;
-	--background: oklch(0.945 0.006 245);
-	--foreground: oklch(0.24 0.02 255);
-	--surface: oklch(1 0 0);
-	--surface-foreground: oklch(0.24 0.02 255);
-	--surface-secondary: oklch(0.965 0.004 245);
-	--surface-tertiary: oklch(0.945 0.005 245);
-	--muted: oklch(0.5 0.02 255);
-	--default: oklch(0.93 0.006 245);
-	--default-foreground: oklch(0.24 0.02 255);
-	--accent: oklch(0.5 0.14 255);
-	--accent-foreground: oklch(0.985 0.003 245);
-	--border: oklch(0.885 0.008 245);
-	--separator: oklch(0.9 0.006 245);
-	--focus: oklch(0.5 0.14 255);
-	--success: oklch(0.62 0.15 155);
-	--success-foreground: oklch(0.985 0.003 245);
-	--warning: oklch(0.75 0.16 70);
-	--warning-foreground: oklch(0.24 0.02 255);
-	--danger: oklch(0.58 0.21 27);
-	--danger-foreground: oklch(0.985 0.003 245);
+:root {
+	color-scheme: light;
 
-	--chrome: oklch(0.235 0.018 255);
-	--chrome-foreground: oklch(0.97 0.004 245);
-	--chrome-muted: oklch(0.72 0.015 255);
-	--chrome-border: oklch(0.33 0.02 255);
+	--steel: #d5dbe0;
+	--night: #16191c;
+	--ink: #0b0d0f;
+	--alarm: #e8251a;
+
+	--radius: 2px;
+	--field-radius: 6px;
+	--panel-radius: 8px;
+	--control-radius: 6px;
+	--border-width: 1px;
+	--field-border-width: 1px;
+
+	--background: #ffffff;
+	--foreground: var(--ink);
+	--surface: #ffffff;
+	--surface-foreground: var(--ink);
+	--surface-secondary: #f3f5f7;
+	--surface-secondary-foreground: var(--ink);
+	--surface-tertiary: #e9edf0;
+	--surface-tertiary-foreground: var(--ink);
+	--overlay: #ffffff;
+	--overlay-foreground: var(--ink);
+	--muted: #59636c;
+	--default: #e9edf0;
+	--default-foreground: var(--ink);
+	--field-background: #ffffff;
+	--field-foreground: var(--ink);
+	--field-border: var(--steel);
+	--segment: #ffffff;
+	--segment-foreground: var(--ink);
+
+	--accent: var(--night);
+	--accent-foreground: #ffffff;
+	--accent-soft: color-mix(in oklab, var(--night) 8%, transparent);
+	--accent-soft-hover: color-mix(in oklab, var(--night) 12%, transparent);
+	--accent-soft-foreground: var(--ink);
+
+	--success: #2e7d4f;
+	--success-foreground: #ffffff;
+	--warning: #c98a1a;
+	--warning-foreground: var(--ink);
+	--danger: var(--alarm);
+	--danger-foreground: #ffffff;
+	--warning-ink: #8a5c0c;
+	--success-ink: #24653f;
+	--warning-soft-foreground: var(--warning-ink);
+	--success-soft-foreground: var(--success-ink);
+	--danger-soft-foreground: #b8170e;
+
+	--border: var(--steel);
+	--separator: #e2e7eb;
+	--focus: var(--night);
+	--link: var(--ink);
+
+	--surface-shadow: 0 0 0 0 transparent;
+	--field-shadow: 0 0 0 0 transparent;
+	--overlay-shadow: 0 1px 2px rgb(11 13 15 / 0.08), 0 0 0 1px var(--steel);
+
+	--chrome: var(--night);
+	--chrome-foreground: #ffffff;
+	--chrome-muted: #9ba5ae;
+	--chrome-border: #2d3338;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+
+		--background: var(--night);
+		--foreground: #eef1f3;
+		--surface: #1c2024;
+		--surface-foreground: #eef1f3;
+		--surface-secondary: #21262a;
+		--surface-secondary-foreground: #eef1f3;
+		--surface-tertiary: #282e33;
+		--surface-tertiary-foreground: #eef1f3;
+		--overlay: #1c2024;
+		--overlay-foreground: #eef1f3;
+		--muted: #9ba5ae;
+		--default: #2a3036;
+		--default-foreground: #eef1f3;
+		--field-background: #1c2024;
+		--field-foreground: #eef1f3;
+		--field-border: #353c43;
+		--segment: #2a3036;
+		--segment-foreground: #eef1f3;
+
+		--accent: var(--steel);
+		--accent-foreground: var(--ink);
+		--accent-soft: color-mix(in oklab, var(--steel) 12%, transparent);
+		--accent-soft-hover: color-mix(in oklab, var(--steel) 18%, transparent);
+		--accent-soft-foreground: #eef1f3;
+
+		--success: #3a8f5e;
+		--warning: #d39a2c;
+		--warning-ink: #e3b35a;
+		--success-ink: #6cbf8d;
+		--danger-soft-foreground: #ff6f66;
+
+		--border: #30373d;
+		--separator: #262c31;
+		--focus: var(--steel);
+		--link: #eef1f3;
+
+		--overlay-shadow: 0 0 0 1px #30373d;
+
+		--chrome: var(--night);
+		--chrome-border: #2d3338;
+	}
 }
 
 @layer base {
@@ -62,9 +154,65 @@
 		color: var(--foreground);
 		font-family: var(--font-sans);
 	}
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-heading);
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
 		cursor: pointer;
+	}
+}
+
+@layer components {
+	.card,
+	.alert {
+		border: 1px solid var(--border);
+		border-radius: var(--panel-radius);
+		box-shadow: none;
+	}
+	.card--transparent {
+		border: 0;
+	}
+	.card__title {
+		font-family: var(--font-heading);
+		font-weight: 600;
+	}
+	.button,
+	.toggle-button-group--detached .toggle-button {
+		border-radius: var(--control-radius);
+	}
+	.toggle-button-group--horizontal .toggle-button:first-child {
+		border-start-start-radius: var(--control-radius);
+		border-end-start-radius: var(--control-radius);
+	}
+	.toggle-button-group--horizontal .toggle-button:last-child {
+		border-start-end-radius: var(--control-radius);
+		border-end-end-radius: var(--control-radius);
+	}
+	.toggle-button {
+		--toggle-button-bg-selected: var(--accent);
+		--toggle-button-bg-selected-hover: var(--accent-hover);
+		--toggle-button-bg-selected-pressed: var(--accent-hover);
+		--toggle-button-fg-selected: var(--accent-foreground);
+	}
+	.chip {
+		border-radius: 4px;
+	}
+	.on-chrome {
+		--default: #262b30;
+		--default-hover: #30363c;
+		--default-foreground: #ffffff;
+		--accent: #ffffff;
+		--accent-hover: var(--steel);
+		--accent-foreground: var(--ink);
+		--accent-soft-foreground: #ffffff;
+		--border: var(--chrome-border);
+		--focus: #ffffff;
 	}
 }
 

@@ -59,7 +59,7 @@ export function AlarmTriage() {
 	return (
 		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="MELT-SHOP-02 · Furnace IF-2 · 09:47"
+				context="MELT-SHOP-02 · Furnace IF-2 · 09:47"
 				title="47 Alarms in 60 Seconds. One Real Problem."
 				scene={<AlarmFunnelScene />}
 			>

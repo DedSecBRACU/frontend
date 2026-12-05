@@ -35,7 +35,6 @@ type PanelProps = {
 
 export function Panel({
 	title,
-	icon,
 	action,
 	className,
 	bodyClassName,
@@ -43,8 +42,8 @@ export function Panel({
 }: PanelProps) {
 	return (
 		<Card className={cn("min-w-0 gap-0 p-0", className)}>
-			<Card.Header className="flex-row flex-wrap items-center justify-between gap-element border-b border-separator px-5 py-3">
-				<Card.Title className="text-md font-semibold">{title}</Card.Title>
+			<Card.Header className="min-h-12 flex-row flex-wrap items-center justify-between gap-element rounded-t-[7px] border-b border-border bg-surface-secondary px-5 py-2">
+				<Card.Title className="text-md">{title}</Card.Title>
 				{action}
 			</Card.Header>
 			<Card.Content className={cn("gap-layout-sm p-5", bodyClassName)}>
@@ -57,10 +56,10 @@ export function Panel({
 export type Tone = "ok" | "warn" | "bad" | "info" | "plain";
 
 export const toneColor = {
-	ok: "success",
+	ok: "default",
 	warn: "warning",
 	bad: "danger",
-	info: "accent",
+	info: "default",
 	plain: "default",
 } as const;
 
@@ -68,25 +67,63 @@ const toneDot: Record<Tone, string> = {
 	ok: "bg-success",
 	warn: "bg-warning",
 	bad: "bg-danger",
-	info: "bg-accent",
+	info: "bg-foreground/60",
 	plain: "bg-muted/50",
 };
 
 const toneText: Record<Tone, string> = {
-	ok: "text-success",
-	warn: "text-amber-600",
+	ok: "text-foreground",
+	warn: "text-warning-ink",
 	bad: "text-danger",
-	info: "text-accent",
+	info: "text-foreground",
 	plain: "text-foreground",
 };
 
-const toneCard: Record<Tone, string> = {
-	ok: "ring-1 ring-success/40",
-	warn: "ring-1 ring-warning/70 bg-warning-soft",
-	bad: "ring-1 ring-danger/60 bg-danger-soft",
-	info: "ring-1 ring-accent/40",
+const toneFrame: Record<Tone, string> = {
+	ok: "",
+	warn: "border-warning bg-warning-soft",
+	bad: "border-danger bg-danger-soft",
+	info: "",
 	plain: "",
 };
+
+const toneStrip: Record<Tone, string> = {
+	ok: "",
+	warn: "bg-warning-soft",
+	bad: "bg-danger-soft",
+	info: "",
+	plain: "",
+};
+
+const abnormal = (tone: Tone) => tone === "warn" || tone === "bad";
+
+export function StatusLamp({
+	tone,
+	size = "md",
+}: {
+	tone: Tone;
+	size?: "sm" | "md";
+}) {
+	const box = size === "sm" ? "size-2" : "size-2.5";
+	return (
+		<span className={cn("relative flex shrink-0", box)}>
+			{abnormal(tone) && (
+				<span
+					className={cn(
+						"absolute inline-flex size-full animate-ping rounded-full opacity-60",
+						toneDot[tone],
+					)}
+				/>
+			)}
+			<span
+				className={cn(
+					"relative inline-flex size-full rounded-full",
+					toneDot[tone],
+				)}
+			/>
+		</span>
+	);
+}
 
 type StatTileProps = {
 	label: string;
@@ -110,8 +147,8 @@ export function StatTile({
 	return (
 		<Card
 			className={cn(
-				"min-w-0 gap-1 px-5 py-4 transition-transform duration-200 hover:-translate-y-0.5",
-				framed && toneCard[tone],
+				"min-w-0 gap-1 px-5 py-4",
+				framed && toneFrame[tone],
 				className,
 			)}
 		>
@@ -122,26 +159,98 @@ export function StatTile({
 					toneText[tone],
 				)}
 			>
-				{dot && (
-					<span className="relative flex size-3 shrink-0">
-						<span
-							className={cn(
-								"absolute inline-flex size-full animate-ping rounded-full opacity-60",
-								toneDot[tone],
-							)}
-						/>
-						<span
-							className={cn(
-								"relative inline-flex size-3 rounded-full",
-								toneDot[tone],
-							)}
-						/>
-					</span>
-				)}
+				{dot && <StatusLamp tone={tone} />}
 				{value}
 			</p>
 			{note && <p className="text-sm text-muted">{note}</p>}
 		</Card>
+	);
+}
+
+function PrimaryReadout({
+	label,
+	value,
+	note,
+	tone = "plain",
+	dot = false,
+	framed = false,
+}: StatTileProps) {
+	return (
+		<Card
+			className={cn(
+				"min-w-0 justify-between gap-layout-sm px-6 py-5",
+				framed && toneFrame[tone],
+			)}
+		>
+			<Card.Description className="text-md font-medium text-muted">
+				{label}
+			</Card.Description>
+			<div className="flex flex-col gap-1">
+				<p
+					className={cn(
+						"flex items-center gap-3 truncate font-mono text-4xl font-semibold tabular-nums sm:text-5xl",
+						toneText[tone],
+					)}
+				>
+					{dot && <StatusLamp tone={tone} />}
+					{value}
+				</p>
+				{note && <p className="text-md text-muted">{note}</p>}
+			</div>
+		</Card>
+	);
+}
+
+function ReadoutStrip({
+	label,
+	value,
+	note,
+	tone = "plain",
+	dot = false,
+	framed = false,
+}: StatTileProps) {
+	return (
+		<div
+			className={cn(
+				"flex min-h-14 items-center justify-between gap-layout-sm border-b border-separator px-5 py-2.5 first:rounded-t-[7px] last:rounded-b-[7px] last:border-b-0",
+				framed && toneStrip[tone],
+			)}
+		>
+			<div className="flex min-w-0 flex-col">
+				<p className="flex items-center gap-element text-md font-medium">
+					{dot && <StatusLamp tone={tone} size="sm" />}
+					{label}
+				</p>
+				{note && <p className="truncate text-sm text-muted">{note}</p>}
+			</div>
+			<p
+				className={cn(
+					"shrink-0 truncate font-mono text-xl font-semibold tabular-nums",
+					toneText[tone],
+				)}
+			>
+				{value}
+			</p>
+		</div>
+	);
+}
+
+export function ReadoutBoard({
+	primary,
+	strips,
+}: {
+	primary: StatTileProps;
+	strips: StatTileProps[];
+}) {
+	return (
+		<div className="grid gap-layout-sm lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+			<PrimaryReadout {...primary} />
+			<Card className="min-w-0 gap-0 p-0">
+				{strips.map((strip) => (
+					<ReadoutStrip key={strip.label} {...strip} />
+				))}
+			</Card>
+		</div>
 	);
 }
 

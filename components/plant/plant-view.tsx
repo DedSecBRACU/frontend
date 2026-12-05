@@ -65,8 +65,8 @@ const levelTone: Record<RiskLevel, Tone> = {
 };
 
 const levelText: Record<RiskLevel, string> = {
-	normal: "text-success",
-	degrading: "text-amber-600",
+	normal: "text-foreground",
+	degrading: "text-warning-ink",
 	fault: "text-danger",
 };
 
@@ -169,7 +169,7 @@ export function PlantView() {
 	return (
 		<main className="mx-auto flex w-full max-w-7xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="MELT-SHOP-02 · Line 2 · Induction Furnace IF-2"
+				context="MELT-SHOP-02 · Line 2 · Induction Furnace IF-2"
 				title="Live Plant"
 				scene={<CoolingLoopScene />}
 			>
@@ -537,7 +537,9 @@ export function PlantView() {
 					<div className="flex flex-wrap items-center gap-x-layout gap-y-1 font-mono text-sm">
 						<span>
 							<span className="text-chrome-muted">Status </span>
-							<span className={running ? "text-emerald-300" : "text-amber-300"}>
+							<span
+								className={running ? "text-chrome-foreground" : "text-warning"}
+							>
 								{running ? "Running" : "Paused"}
 							</span>
 						</span>
@@ -547,7 +549,7 @@ export function PlantView() {
 						</span>
 						<span>
 							<span className="text-chrome-muted">Plant time </span>
-							<span className="text-amber-300 tabular-nums">
+							<span className="text-chrome-foreground tabular-nums">
 								{plantClock(t)}
 							</span>
 						</span>

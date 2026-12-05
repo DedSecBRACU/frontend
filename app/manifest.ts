@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
 			"Industry Telemetry Copilot: early failure warnings and Bangla root-cause guidance for the SCADA a plant already runs.",
 		start_url: "/",
 		display: "standalone",
-		background_color: "#e9edf1",
-		theme_color: "#1c2533",
+		background_color: "#ffffff",
+		theme_color: "#16191c",
 		icons: [
 			{
 				src: "/icon.svg",

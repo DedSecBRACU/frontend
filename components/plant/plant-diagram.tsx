@@ -9,13 +9,13 @@ type PlantDiagramProps = {
 };
 
 const levelStroke: Record<RiskLevel, string> = {
-	normal: "stroke-emerald-500",
+	normal: "stroke-muted",
 	degrading: "stroke-amber-500",
 	fault: "stroke-red-500",
 };
 
 const levelFill: Record<RiskLevel, string> = {
-	normal: "fill-emerald-500/15",
+	normal: "fill-muted/10",
 	degrading: "fill-amber-500/20",
 	fault: "fill-red-500/25",
 };
@@ -67,7 +67,7 @@ export function PlantDiagram({
 				</text>
 			</g>
 
-			<g className="stroke-amber-500" strokeWidth={3} fill="none">
+			<g className="stroke-muted" strokeWidth={3} fill="none">
 				<line x1={130} y1={75} x2={180} y2={75} />
 				<line x1={300} y1={75} x2={360} y2={75} />
 				<line x1={360} y1={75} x2={360} y2={110} />
@@ -76,7 +76,7 @@ export function PlantDiagram({
 			<g>
 				<path
 					d="M320 110 L320 230 Q320 250 340 250 L380 250 Q400 250 400 230 L400 110"
-					className="fill-orange-500/20 stroke-foreground/70"
+					className="fill-default stroke-foreground/70"
 					strokeWidth={2}
 				/>
 				<rect
@@ -84,7 +84,7 @@ export function PlantDiagram({
 					y={170}
 					width={68}
 					height={74}
-					className="fill-orange-500/70"
+					className="fill-warning/70"
 					rx={6}
 				/>
 				{[130, 150, 170, 190, 210, 230].map((y) => (
@@ -94,7 +94,7 @@ export function PlantDiagram({
 						x2={408}
 						y1={y}
 						y2={y}
-						className="stroke-amber-500"
+						className="stroke-foreground/55"
 						strokeWidth={3}
 						strokeLinecap="round"
 					/>
@@ -121,29 +121,29 @@ export function PlantDiagram({
 			<g fill="none" strokeWidth={4} strokeLinecap="round">
 				<path
 					d="M408 140 L470 140 L470 190 L490 190"
-					className="stroke-sky-500/30"
+					className="stroke-foreground/10"
 				/>
 				<path
 					d="M490 230 L470 230 L470 315 L455 315"
-					className="stroke-sky-500/30"
+					className="stroke-foreground/10"
 				/>
 				<path
 					d="M425 315 L250 315 L250 220 L312 220"
-					className="stroke-sky-500/30"
+					className="stroke-foreground/10"
 				/>
 				<path
 					d="M408 140 L470 140 L470 190 L490 190"
-					className="flow-line stroke-sky-400"
+					className="flow-line stroke-muted"
 					style={{ animationDuration: `${flowSeconds}s` }}
 				/>
 				<path
 					d="M490 230 L470 230 L470 315 L455 315"
-					className="flow-line stroke-sky-400"
+					className="flow-line stroke-muted"
 					style={{ animationDuration: `${flowSeconds}s` }}
 				/>
 				<path
 					d="M425 315 L250 315 L250 220 L312 220"
-					className="flow-line stroke-sky-400"
+					className="flow-line stroke-muted"
 					style={{ animationDuration: `${flowSeconds}s` }}
 				/>
 			</g>

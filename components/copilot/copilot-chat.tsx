@@ -128,7 +128,7 @@ export function CopilotChat() {
 	return (
 		<main className="mx-auto flex w-full max-w-5xl flex-col gap-layout-sm px-layout-sm py-layout sm:px-layout">
 			<PageIntro
-				eyebrow="MELT-SHOP-02 · Shift Engineer Copilot"
+				context="MELT-SHOP-02 · Shift Engineer Copilot"
 				title="Ask the Plant, in Bangla or English"
 				scene={<CopilotScene />}
 			>

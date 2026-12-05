@@ -14,13 +14,13 @@ const protocols = ["Modbus TCP/RTU", "OPC-UA", "MQTT", "Read-Only"];
 
 export function SiteFooter() {
 	return (
-		<footer className="bg-chrome text-chrome-muted">
+		<footer className="border-t border-border bg-surface-secondary text-muted">
 			<div className="mx-auto grid w-full max-w-7xl gap-layout px-layout-sm py-layout sm:px-layout md:grid-cols-[1.4fr_1fr_1fr]">
 				<div className="flex flex-col gap-element">
 					<div className="flex items-center gap-element">
 						<FaultLineMark className="size-9" />
 						<div>
-							<p className="text-lg font-bold text-chrome-foreground">
+							<p className="font-heading text-lg font-semibold text-foreground">
 								FaultLine
 							</p>
 							<p className="text-sm">Industry Telemetry Copilot</p>
@@ -36,7 +36,7 @@ export function SiteFooter() {
 								key={item}
 								size="sm"
 								variant="tertiary"
-								className="border border-chrome-border bg-transparent font-mono text-xs text-chrome-foreground"
+								className="border border-border bg-transparent font-mono text-xs text-foreground"
 							>
 								{item}
 							</Chip>
@@ -44,32 +44,26 @@ export function SiteFooter() {
 					</div>
 				</div>
 				<nav aria-label="Footer" className="flex flex-col gap-1.5 text-md">
-					<p className="font-mono text-xs tracking-wider text-chrome-foreground">
-						PAGES
-					</p>
+					<h2 className="text-md text-foreground">Pages</h2>
 					{pages.map((page) => (
 						<Link
 							key={page.href}
 							href={page.href}
-							className="w-fit transition-colors hover:text-chrome-foreground"
+							className="w-fit transition-colors hover:text-foreground"
 						>
 							{page.label}
 						</Link>
 					))}
 				</nav>
 				<div className="flex flex-col gap-element text-md">
-					<p className="font-mono text-xs tracking-wider text-chrome-foreground">
-						BUILT BY
-					</p>
+					<h2 className="text-md text-foreground">Built By</h2>
 					<div className="flex items-center gap-element">
-						<Avatar size="sm" className="ring-1 ring-chrome-border">
+						<Avatar size="sm" className="ring-1 ring-border">
 							<Avatar.Image src="/dedsec-logo.jpg" alt="Team DedSec logo" />
 							<Avatar.Fallback>DS</Avatar.Fallback>
 						</Avatar>
 						<div>
-							<p className="font-semibold text-chrome-foreground">
-								Team DedSec
-							</p>
+							<p className="font-semibold text-foreground">Team DedSec</p>
 							<p className="text-sm">BRAC University</p>
 						</div>
 					</div>
