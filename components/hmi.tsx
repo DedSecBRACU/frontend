@@ -42,11 +42,11 @@ export function Panel({
 }: PanelProps) {
 	return (
 		<Card className={cn("min-w-0 gap-0 p-0", className)}>
-			<Card.Header className="min-h-12 flex-row flex-wrap items-center justify-between gap-element rounded-t-[7px] border-b border-border bg-surface-secondary px-5 py-2">
+			<Card.Header className="min-h-11 flex-row flex-wrap items-center justify-between gap-element rounded-t-[7px] border-b border-border bg-surface-secondary px-4 py-2">
 				<Card.Title className="text-md">{title}</Card.Title>
 				{action}
 			</Card.Header>
-			<Card.Content className={cn("gap-layout-sm p-5", bodyClassName)}>
+			<Card.Content className={cn("gap-layout-sm p-4", bodyClassName)}>
 				{children}
 			</Card.Content>
 		</Card>
@@ -147,7 +147,7 @@ export function StatTile({
 	return (
 		<Card
 			className={cn(
-				"min-w-0 gap-1 px-5 py-4",
+				"min-w-0 gap-1 px-4 py-3.5",
 				framed && toneFrame[tone],
 				className,
 			)}
@@ -178,7 +178,7 @@ function PrimaryReadout({
 	return (
 		<Card
 			className={cn(
-				"min-w-0 justify-between gap-layout-sm px-6 py-5",
+				"min-w-0 justify-between gap-layout-sm px-4 py-3.5",
 				framed && toneFrame[tone],
 			)}
 		>
@@ -212,7 +212,7 @@ function ReadoutStrip({
 	return (
 		<div
 			className={cn(
-				"flex min-h-14 items-center justify-between gap-layout-sm border-b border-separator px-5 py-2.5 first:rounded-t-[7px] last:rounded-b-[7px] last:border-b-0",
+				"flex min-h-14 items-center justify-between gap-layout-sm border-b border-separator px-4 py-2.5 first:rounded-t-[7px] last:rounded-b-[7px] last:border-b-0",
 				framed && toneStrip[tone],
 			)}
 		>

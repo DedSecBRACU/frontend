@@ -67,7 +67,7 @@ export function LinesOverview() {
 					<div key={line.id}>
 						<Card
 							className={cn(
-								"h-full gap-element px-5 py-4",
+								"h-full gap-element px-4 py-3.5",
 								level === "degrading" && "border-warning",
 								level === "fault" && "border-danger",
 							)}

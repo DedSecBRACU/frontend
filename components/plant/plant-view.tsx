@@ -389,7 +389,7 @@ export function PlantView() {
 							<Card
 								key={tag.key}
 								className={cn(
-									"min-w-0 gap-1 px-5 py-4",
+									"min-w-0 gap-1 px-4 py-3.5",
 									tripped && "bg-danger-soft ring-1 ring-danger/60",
 								)}
 							>
@@ -443,7 +443,7 @@ export function PlantView() {
 							{events.map((event) => (
 								<li
 									key={`${event.at}-${event.text}`}
-									className="flex items-start gap-element border-b border-separator px-5 py-2.5 text-md last:border-b-0"
+									className="flex items-start gap-element border-b border-separator px-4 py-2.5 text-md last:border-b-0"
 								>
 									<span className="mt-0.5 font-mono text-sm text-muted tabular-nums">
 										{plantClock(event.at)}

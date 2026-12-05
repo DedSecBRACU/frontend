@@ -11,13 +11,13 @@ type PageIntroProps = {
 export function PageIntro({ context, title, scene, children }: PageIntroProps) {
 	return (
 		<Card className="flex-row items-stretch gap-0 overflow-hidden p-0">
-			<div className="flex min-w-0 flex-1 flex-col gap-element px-6 py-5">
+			<div className="flex min-w-0 flex-1 flex-col gap-element px-4 py-3.5">
 				<h1 className="text-2xl tracking-tight text-balance sm:text-3xl">
 					{title}
 				</h1>
 				<p className="text-md font-medium">{context}</p>
 				{children && (
-					<div className="max-w-3xl text-md leading-7 text-muted">
+					<div className="max-w-3xl text-md leading-6 text-muted">
 						{children}
 					</div>
 				)}

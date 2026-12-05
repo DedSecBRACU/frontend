@@ -23,8 +23,8 @@
 	--radius-panel: var(--panel-radius);
 	--radius-control: var(--control-radius);
 
-	--spacing-layout: 1.5rem;
-	--spacing-layout-sm: 1rem;
+	--spacing-layout: 1.25rem;
+	--spacing-layout-sm: 0.75rem;
 	--spacing-element: 0.5rem;
 	--spacing-element-sm: 0.25rem;
 }

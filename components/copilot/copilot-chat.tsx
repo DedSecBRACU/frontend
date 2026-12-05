@@ -162,7 +162,7 @@ export function CopilotChat() {
 			<Card className="gap-layout-sm p-5">
 				<Card.Content className="gap-layout-sm">
 					{messages.length === 0 ? (
-						<div className="flex flex-col items-center gap-element rounded-panel bg-surface-secondary px-3 py-10 text-center">
+						<div className="flex flex-col items-center gap-element rounded-panel bg-surface-secondary px-3 py-8 text-center">
 							<p className="text-lg font-semibold">Ask Your First Question</p>
 							<p className="text-md text-muted">
 								Pick a question above or type your own.
@@ -193,7 +193,7 @@ export function CopilotChat() {
 									className="flex items-start gap-element"
 								>
 									<FaultLineMark className="size-8" />
-									<div className="flex max-w-[90%] flex-col gap-element rounded-panel rounded-tl-sm bg-surface-secondary px-4 py-3 text-md leading-7">
+									<div className="flex max-w-[90%] flex-col gap-element rounded-panel rounded-tl-sm bg-surface-secondary px-4 py-3 text-md leading-6">
 										<p className={cn(message.answer.bengali && "font-bengali")}>
 											{message.answer.text}
 										</p>

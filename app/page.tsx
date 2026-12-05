@@ -101,7 +101,7 @@ export default function Page() {
 
 	return (
 		<main className="flex flex-col">
-			<section className="flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-layout border-b border-border bg-surface-secondary px-layout-sm py-12 text-center sm:px-layout">
+			<section className="flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-layout border-b border-border bg-surface-secondary px-layout-sm py-10 text-center sm:px-layout">
 				<div className="flex max-w-4xl flex-col items-center gap-layout-sm">
 					<h1 className="text-4xl tracking-tight text-balance sm:text-6xl">
 						Know a Furnace or Motor Is Failing Before the Alarm Trips
@@ -109,7 +109,7 @@ export default function Page() {
 					<p className="font-heading text-lg font-medium sm:text-xl">
 						AI Sidecar for the SCADA Your Factory Already Runs
 					</p>
-					<p className="max-w-2xl text-md leading-7 text-pretty text-muted sm:text-lg sm:leading-8">
+					<p className="max-w-2xl text-md leading-6 text-pretty text-muted sm:text-lg sm:leading-7">
 						Bangladeshi melt shops, textile mills and factories run PLCs that
 						only alarm after a fixed limit is crossed. FaultLine adds a
 						read-only AI layer on top: early warnings, one clear root cause, and
@@ -166,7 +166,7 @@ export default function Page() {
 										</span>
 										<h3 className="text-lg font-semibold">{step.title}</h3>
 									</div>
-									<p className="text-md leading-7 text-muted">{step.body}</p>
+									<p className="text-md leading-6 text-muted">{step.body}</p>
 								</li>
 							))}
 						</ol>
@@ -179,10 +179,10 @@ export default function Page() {
 							{capabilities.map((item) => (
 								<div
 									key={item.title}
-									className="flex flex-col gap-element md:px-5 md:first:pl-0 md:last:pr-0"
+									className="flex flex-col gap-element md:px-4 md:first:pl-0 md:last:pr-0"
 								>
 									<h3 className="text-lg font-semibold">{item.title}</h3>
-									<p className="text-md leading-7 text-muted">{item.body}</p>
+									<p className="text-md leading-6 text-muted">{item.body}</p>
 									<p className="mt-auto font-mono text-sm text-muted">
 										{item.tags.map((tag, i) => (
 											<span key={tag}>
@@ -203,7 +203,7 @@ export default function Page() {
 
 				<div className="grid gap-layout-sm lg:grid-cols-[1.4fr_1fr]">
 					<Panel title="Who It Is For">
-						<p className="text-md leading-7 text-muted">
+						<p className="text-md leading-6 text-muted">
 							First: induction-furnace melt shops and steel re-rolling mills,
 							where a coil cooling failure can stop a furnace mid-heat. Next:
 							RMG dyeing and finishing, cold storage, pharma and bottling lines.
@@ -224,7 +224,7 @@ export default function Page() {
 						</div>
 					</Panel>
 					<Panel title="UN SDG Targets 9.4 and 7.3">
-						<p className="text-md leading-7 text-muted">
+						<p className="text-md leading-6 text-muted">
 							Retrofit existing industry with cleaner, more efficient processes
 							(9.4) and improve energy efficiency (7.3), measured as fewer
 							unplanned downtime hours and fewer kWh per tonne.
@@ -245,7 +245,7 @@ export default function Page() {
 
 				<div>
 					<Panel title="Proposed Pricing">
-						<p className="max-w-3xl text-md leading-7 text-muted">
+						<p className="max-w-3xl text-md leading-6 text-muted">
 							One avoided breakdown pays for the year. One-time onboarding and
 							edge gateway: ৳25,000 to ৳40,000 per line. Then a monthly
 							subscription. Sold and installed through local PLC and automation
@@ -256,7 +256,7 @@ export default function Page() {
 								<div
 									key={plan.name}
 									className={cn(
-										"flex flex-col gap-element rounded-panel border border-border px-5 py-5",
+										"flex flex-col gap-element rounded-panel border border-border p-4",
 										plan.name === "Plant" &&
 											"border-foreground ring-1 ring-foreground",
 									)}

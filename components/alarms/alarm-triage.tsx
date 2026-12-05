@@ -105,7 +105,7 @@ export function AlarmTriage() {
 							<div
 								key={`${alarm.tag}-${index}`}
 								className={cn(
-									"grid grid-cols-[4.5rem_6rem_1fr] items-center gap-element border-b border-separator px-5 py-1.5 transition-opacity last:border-b-0",
+									"grid grid-cols-[4.5rem_6rem_1fr] items-center gap-element border-b border-separator px-4 py-1.5 transition-opacity last:border-b-0",
 									grouped && alarm.group !== "cooling" && "opacity-35",
 									grouped && alarm.group === "cooling" && "bg-warning-soft",
 								)}
@@ -126,7 +126,7 @@ export function AlarmTriage() {
 				</Panel>
 				{!grouped ? (
 					<div key="idle">
-						<Card className="h-full items-center justify-center gap-layout-sm px-6 py-10 text-center">
+						<Card className="h-full items-center justify-center gap-layout-sm px-6 py-8 text-center">
 							<Card.Header className="items-center">
 								<Card.Title className="text-xl">
 									Let FaultLine Find the Root Cause
@@ -171,7 +171,7 @@ export function AlarmTriage() {
 								</ToggleButtonGroup>
 							}
 							bodyClassName={cn(
-								"text-md leading-7",
+								"text-md leading-6",
 								lang === "bn" && "font-bengali",
 							)}
 						>

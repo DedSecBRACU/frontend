@@ -263,7 +263,7 @@ export function ImpactView() {
 					</Panel>
 
 					<div className="grid gap-layout-sm sm:grid-cols-2">
-						<Card className="gap-element px-5 py-4">
+						<Card className="gap-element px-4 py-3.5">
 							<Card.Header className="flex-row items-center gap-element">
 								<Card.Title>Downtime Avoided</Card.Title>
 							</Card.Header>
@@ -274,7 +274,7 @@ export function ImpactView() {
 								<p className="text-md text-muted">breakdowns per year</p>
 							</Card.Content>
 						</Card>
-						<Card className="gap-element px-5 py-4">
+						<Card className="gap-element px-4 py-3.5">
 							<Card.Header className="flex-row items-center gap-element">
 								<Card.Title>Energy Saved</Card.Title>
 							</Card.Header>
@@ -303,7 +303,7 @@ export function ImpactView() {
 						}
 					>
 						<p className="text-lg font-semibold">{sdg.title}</p>
-						<p className="text-md leading-7 text-muted">{sdg.body}</p>
+						<p className="text-md leading-6 text-muted">{sdg.body}</p>
 						<p className="text-md font-semibold">What We Measure</p>
 						<ul className="flex flex-wrap gap-element">
 							{sdg.indicators.map((indicator) => (
