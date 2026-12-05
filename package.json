@@ -1,0 +1,52 @@
+{
+	"name": "faultline",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"packageManager": "bun@1.4.5",
+	"scripts": {
+		"dev": "bun --bun next dev",
+		"build": "bun --bun next build",
+		"start": "bunx serve out",
+		"format": "biome format --write",
+		"check": "biome check --fix",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"@base-ui/react": "^1.9.0",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"lucide-react": "^1.85.0",
+		"next": "16.4.6",
+		"next-themes": "^0.4.6",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwind-merge": "^3.7.2",
+		"tw-animate-css": "^1.4.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.9",
+		"@tailwindcss/postcss": "^4.3.5",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/jest-dom": "^8.0.0",
+		"@testing-library/react": "^16.3.3",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.0",
+		"jsdom": "^31.0.1",
+		"shadcn": "^4.23.1",
+		"tailwindcss": "^4.3.5",
+		"tsrs": "7.1.0-beta.tsrs7",
+		"typescript": "7.1.0-beta",
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
+	},
+	"trustedDependencies": [
+		"esbuild",
+		"sharp",
+		"unrs-resolver"
+	]
+}
