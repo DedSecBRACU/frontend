@@ -7,6 +7,8 @@ Team DedSec (AM26-0139), BRAC University · Aethermind 2026 National Innovation 
 Md. Sabbir Bin Abbas (Team Leader), Akid Anis, Anindya Shiddhartha, Abdullah Al Mahdi
 Category **2.5 Industry and Enterprise Automation** · UN SDG **Target 9.4** (primary) and **Target 7.3** (secondary)
 
+**Live demo:** https://faultline-lac.vercel.app
+
 > **Round 1 status:** this repository contains only the static frontend mockup and documentation, as the competition rules require before December 11, 2026, 12:00 PM.
 > All plant values are scripted and generated in the browser. There is no backend, database, API or AI model code yet. Those are built during the build phase, December 11 to 20, 2026.
 
@@ -59,7 +61,7 @@ Open http://localhost:3000.
 | `bun run check`     | Lint and fix with Biome           |
 | `bun run test`      | Unit tests (Vitest)               |
 
-Deploy: import the repository in Vercel. It detects `bun.lock`, installs with Bun and runs `bun run build`. The site is a static export.
+Live at https://faultline-lac.vercel.app, deployed on Vercel from `main`. To deploy your own copy, import the repository in Vercel. It detects `bun.lock`, installs with Bun and runs `bun run build`. The site is a static export.
 
 ## Tools Used
 
