@@ -505,7 +505,7 @@ export function PlantView() {
 				</div>
 			</div>
 
-			<div className="sticky bottom-3 z-30 rounded-panel border border-chrome-border bg-chrome text-chrome-foreground">
+			<div className="on-chrome sticky bottom-3 z-30 rounded-panel border border-chrome-border bg-chrome text-chrome-foreground">
 				<div className="flex flex-wrap items-center justify-between gap-element px-4 py-2.5">
 					<div className="flex flex-wrap items-center gap-element">
 						<Button
