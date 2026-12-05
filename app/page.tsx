@@ -262,14 +262,7 @@ export default function Page() {
 									)}
 								>
 									<div>
-										<p className="flex items-center justify-between gap-element text-lg font-semibold">
-											{plan.name}
-											{plan.name === "Plant" && (
-												<span className="text-sm font-medium text-muted">
-													Best Fit for a Melt Shop
-												</span>
-											)}
-										</p>
+										<p className="text-lg font-semibold">{plan.name}</p>
 										<p className="text-md text-muted">{plan.scope}</p>
 									</div>
 									<p className="font-mono text-3xl font-semibold">
